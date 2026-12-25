@@ -14,6 +14,9 @@ test('bloquea groserías directas, con acentos y modismos de Nicaragua', () => {
     'Muéranse todos',
     'Qué porquería de lugar',
     'Estúpidos e imbéciles',
+    'Pésimo servicio, no compren aquí',
+    'Mala atención y me estafaron',
+    'No les recomiendo este lugar',
   ];
 
   for (const sample of blocked) {

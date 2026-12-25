@@ -86,14 +86,14 @@ function createMockD1() {
           return { meta: { changes: 1 } };
         }
         if (normalized.startsWith('INSERT INTO messages')) {
-          const [id, slug, autor, texto, carta_id, ip_hash] = params;
+          const [id, slug, autor, texto, carta_id, estado, ip_hash] = params;
           messages.push({
             id,
             slug,
             autor,
             texto,
             carta_id,
-            estado: 'pendiente',
+            estado,
             ip_hash,
             created_at: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
           });
@@ -511,4 +511,88 @@ test('límite por buzón: isFull en 27, permite 28-30 en vuelo y bloquea #31 con
   assert.equal(res31.status, 403);
   const body31 = await res31.json();
   assert.equal(body31.full, true);
+});
+
+test('shadow-hide silencioso: responde 201 al emisor pero oculta ofensas y no consume cupo', async () => {
+  const env = createEnv();
+  const beforeUnlock = Date.parse('2026-12-26T12:00:00Z');
+  const afterUnlock = Date.parse('2026-12-31T07:00:00Z');
+
+  const boardRes = await handleFetch(
+    new Request('http://localhost:8787/api/boards', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dueno_nombre: 'Sofía',
+        nombre_negocio: 'Boutique Luna',
+        logo_data: '',
+        logo_forma: 'circulo',
+        color_hex: '#FFFFFF',
+        buzon_id: 9,
+      }),
+    }),
+    env,
+    null,
+    beforeUnlock
+  );
+  const { slug, privateKey } = await boardRes.json();
+
+  // Enviar carta ofensiva / crítica destructiva
+  const trollRes = await handleFetch(
+    new Request(`http://localhost:8787/api/boards/${slug}/messages`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '9.9.9.9' },
+      body: JSON.stringify({
+        autor: 'Hater',
+        texto: 'Son unos estafadores, pésimo servicio no compren aquí.',
+        carta_id: 1,
+      }),
+    }),
+    env,
+    null,
+    beforeUnlock
+  );
+  // Al emisor le responde 201 normal sin alertarle del bloqueo
+  assert.equal(trollRes.status, 201);
+  const trollData = await trollRes.json();
+  assert.equal(trollData.ok, true);
+
+  // En D1 queda guardada como 'oculto'
+  assert.equal(env.DB._messages.length, 1);
+  assert.equal(env.DB._messages[0].estado, 'oculto');
+
+  // Antes de desbloqueo: no suma ni sobres ni total
+  const lockedData = await (
+    await handleFetch(
+      new Request(`http://localhost:8787/api/boards/${slug}/private`, {
+        headers: { 'X-Board-Key': privateKey },
+      }),
+      env,
+      null,
+      beforeUnlock
+    )
+  ).json();
+  assert.equal(lockedData.total, 0);
+  assert.deepEqual(lockedData.sobres, []);
+
+  // Después de desbloqueo: el dueño jamás la ve
+  const unlockedData = await (
+    await handleFetch(
+      new Request(`http://localhost:8787/api/boards/${slug}/private`, {
+        headers: { 'X-Board-Key': privateKey },
+      }),
+      env,
+      null,
+      afterUnlock
+    )
+  ).json();
+  assert.equal(unlockedData.total, 0);
+  assert.deepEqual(unlockedData.messages, []);
+
+  // No consume el cupo de 27/30 del buzón
+  const pubData = await (
+    await handleFetch(new Request(`http://localhost:8787/api/boards/${slug}`), env, null, beforeUnlock)
+  ).json();
+  assert.equal(pubData.messageCount, 0);
+  assert.equal(pubData.isFull, false);
 });

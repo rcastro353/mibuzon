@@ -284,24 +284,28 @@ export async function handleApi(request, env, ctx, nowMs = Date.now()) {
     }
 
     const authorMod = checkTextModeration(validation.data.autor, { fieldName: 'autor' });
-    if (!authorMod.ok) {
-      return jsonResponse({ error: MODERATION_ERROR_MESSAGE }, 400);
-    }
     const textMod = checkTextModeration(validation.data.texto, { fieldName: 'mensaje' });
-    if (!textMod.ok) {
-      return jsonResponse({ error: MODERATION_ERROR_MESSAGE }, 400);
-    }
+    const isFlagged = !authorMod.ok || !textMod.ok;
+    const estado = isFlagged ? 'oculto' : 'pendiente';
 
     const id = generateMessageId();
     await env.DB.prepare(
       `INSERT INTO messages (id, slug, autor, texto, carta_id, estado, ip_hash)
-       VALUES (?, ?, ?, ?, ?, 'pendiente', ?)`
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
     )
-      .bind(id, slug, validation.data.autor, validation.data.texto, validation.data.carta_id, ipHash)
+      .bind(
+        id,
+        slug,
+        validation.data.autor,
+        validation.data.texto,
+        validation.data.carta_id,
+        estado,
+        ipHash
+      )
       .run();
 
-    // Si alcanzó el umbral visual de "buzón lleno" (27), invalidar caché Edge pública
-    if (currentCount + 1 >= BOARD_FULL_DISPLAY_LIMIT) {
+    // Solo invalidar caché Edge pública si la carta es visible y alcanzó el umbral de "buzón lleno" (27)
+    if (!isFlagged && currentCount + 1 >= BOARD_FULL_DISPLAY_LIMIT) {
       const cache = getEdgeCache();
       if (cache) {
         const cacheKey = new Request(`${url.origin}/api/boards/${slug}`, { method: 'GET' });
@@ -310,6 +314,7 @@ export async function handleApi(request, env, ctx, nowMs = Date.now()) {
       }
     }
 
+    // Siempre responder 201 normal para no avisar al emisor que su mensaje quedó oculto
     return jsonResponse({ ok: true, id }, 201, { 'Cache-Control': 'no-store' });
   }
 
