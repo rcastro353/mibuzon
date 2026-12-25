@@ -1,3 +1,4 @@
+import { MAX_BUZON_ID } from '../lib/catalog.js';
 import { isReservedSlug } from '../lib/crypto.js';
 import { escapeHtmlAttr, resolvePublicOrigin, withSecurityHeaders } from '../lib/security.js';
 
@@ -130,7 +131,7 @@ export async function handleBoardPage(request, env, ctx, slug) {
     );
   }
 
-  const buzonId = Math.min(6, Math.max(1, Number(board.buzon_id || 1)));
+  const buzonId = Math.min(MAX_BUZON_ID, Math.max(1, Number(board.buzon_id || 1)));
   const html = await fetchBoardTemplate(request, env);
   const meta = buildMetaTags({
     title: `Déjale una carta a ${board.nombre_negocio} 📪`,

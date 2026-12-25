@@ -1,8 +1,9 @@
 import {
   getInitials,
   getLetterStyle,
-  getMailboxSrc,
+  getMailboxConfig,
   LETTER_STYLES,
+  MAX_CARTA_ID,
 } from './shared/config.js';
 import { applyBrandThemeToDocument } from './shared/color.js';
 import {
@@ -79,7 +80,14 @@ function renderCartaGrid() {
         },
       },
       [
-        el('span', { className: `carta-swatch carta-${style.id}` }),
+        style.isImage
+          ? el('img', {
+              className: 'carta-swatch-img',
+              src: style.thumb || style.image,
+              alt: style.label,
+              loading: 'lazy',
+            })
+          : el('span', { className: `carta-swatch carta-${style.id}` }),
         el('span', { text: style.label }),
       ]
     );
@@ -90,7 +98,7 @@ function renderCartaGrid() {
 function updateLiveLetterPreview() {
   const style = getLetterStyle(state.selectedCartaId);
   const card = document.getElementById('live-letter-card');
-  card.className = `letter-card carta-${style.id}`;
+  card.className = `letter-card carta-${style.id}${style.isImage ? ' carta-img' : ''}`;
 
   const texto = document.getElementById('msg-texto').value.trim();
   const autor = document.getElementById('msg-autor').value.trim();
@@ -226,11 +234,13 @@ async function initPublicView() {
     state.turnstileSiteKey = data.turnstileSiteKey || '';
 
     applyBoardVisuals(data.board);
-    document.getElementById('public-mailbox-img').src = getMailboxSrc(data.board.buzon_id);
+    const mbConfig = getMailboxConfig(data.board.buzon_id);
+    document.getElementById('public-mailbox-img').src = mbConfig.src;
     setText('public-business-name', data.board.nombre_negocio);
 
     const plaque = document.getElementById('public-plaque');
     plaque.className = `mailbox-plaque shape-${data.board.logo_forma || 'circulo'}`;
+    plaque.style.setProperty('--plaque-top', mbConfig.plaqueTop);
     const pImg = document.getElementById('public-plaque-img');
     const pInit = document.getElementById('public-plaque-initials');
     if (data.board.logo_data) {
@@ -335,7 +345,7 @@ function renderLockedPile(sobres, total) {
   const hiddenCount = Math.max(0, total - visible.length);
 
   visible.forEach((cartaId, idx) => {
-    const safeId = Math.min(6, Math.max(1, Number(cartaId) || 1));
+    const safeId = Math.min(MAX_CARTA_ID, Math.max(1, Number(cartaId) || 1));
     const isNew = newCount > 0 && idx >= visible.length - newCount;
     const env = el('div', {
       className: `pile-envelope env-carta-${safeId}${isNew ? ' is-new' : ''}`,
@@ -381,8 +391,15 @@ function openStoryModal(msg) {
   setText('story-biz-name', state.board.nombre_negocio);
 
   const style = getLetterStyle(msg.carta_id);
+  const frame = document.getElementById('story-frame');
+  frame.className = 'story-frame';
+  if (style.isImage) {
+    frame.classList.add(`story-full-carta-${style.id}`);
+    if (style.isDark) frame.classList.add('story-dark-card');
+  }
+
   const card = document.getElementById('story-letter-card');
-  card.className = `letter-card carta-${style.id}`;
+  card.className = `letter-card carta-${style.id}${style.isImage ? ' carta-img' : ''}`;
   setText('story-letter-tag', style.tag);
   setText('story-letter-body', msg.texto);
   setText('story-letter-author', `— ${msg.autor}`);
@@ -393,6 +410,7 @@ function openStoryModal(msg) {
 function closeStoryModal() {
   document.getElementById('story-modal').classList.add('hidden');
   document.getElementById('story-modal').classList.remove('clean-mode');
+  document.getElementById('story-frame').className = 'story-frame';
   state.activeMessage = null;
 }
 
@@ -417,7 +435,10 @@ function renderUnlockedList() {
         onClick: () => openStoryModal(msg),
       },
       [
-        el('article', { className: `letter-card carta-${style.id}` }, [
+        el(
+          'article',
+          { className: `letter-card carta-${style.id}${style.isImage ? ' carta-img' : ''}` },
+          [
           el('div', { className: 'letter-tag', text: style.tag }),
           el('p', { className: 'letter-body', text: msg.texto }),
           el('div', { className: 'letter-footer' }, [

@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS boards (
   logo_data TEXT NOT NULL DEFAULT '',
   logo_forma TEXT NOT NULL DEFAULT 'circulo' CHECK (logo_forma IN ('cuadro', 'circulo', 'rectangulo')),
   color_hex TEXT NOT NULL DEFAULT '#FFFFFF',
-  buzon_id INTEGER NOT NULL DEFAULT 1 CHECK (buzon_id BETWEEN 1 AND 6),
+  buzon_id INTEGER NOT NULL DEFAULT 1 CHECK (buzon_id BETWEEN 1 AND 50),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
 
@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS messages (
   slug TEXT NOT NULL REFERENCES boards(slug) ON DELETE CASCADE,
   autor TEXT NOT NULL,
   texto TEXT NOT NULL,
-  carta_id INTEGER NOT NULL DEFAULT 1 CHECK (carta_id BETWEEN 1 AND 6),
+  carta_id INTEGER NOT NULL DEFAULT 1 CHECK (carta_id BETWEEN 1 AND 50),
   estado TEXT NOT NULL DEFAULT 'pendiente' CHECK (estado IN ('pendiente', 'aprobado', 'oculto')),
   ip_hash TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))

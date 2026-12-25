@@ -1,4 +1,4 @@
-/* 6 diseños de cartas CSS puro con paletas cerradas de alto contraste */
+/* Diseños de cartas CSS puro (1..6) e ilustradas 9:16 (7..10) con contraste cerrado */
 
 .carta-thumb {
   display: flex;
@@ -24,6 +24,15 @@
   height: 32px;
   border-radius: 6px;
   border: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.carta-swatch-img {
+  width: 40px;
+  height: 58px;
+  border-radius: 7px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  object-fit: cover;
+  display: block;
 }
 
 .carta-thumb span {
@@ -203,6 +212,80 @@
   color: #475569;
 }
 
+/* 7..10 Cartas ilustradas 9:16 (vista previa vertical limpia) */
+.letter-card.carta-img {
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 9 / 15;
+  margin: 0 auto;
+  padding: 22% 13% 20%;
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  border: none;
+  box-shadow: 0 14px 32px rgba(42, 36, 32, 0.16);
+}
+
+.letter-card.carta-img .letter-body {
+  font-size: 16.5px;
+  line-height: 1.5;
+}
+
+.carta-7 {
+  background-color: #1d2637;
+  background-image: url('/assets/cartas/carta-7.webp');
+  color: #f8f4e6;
+}
+.carta-7 .letter-tag,
+.carta-7 .letter-author {
+  color: #e8c978;
+}
+.carta-7 .letter-footer {
+  border-top-color: rgba(232, 201, 120, 0.38);
+}
+
+.carta-8 {
+  background-color: #edf6fb;
+  background-image: url('/assets/cartas/carta-8.webp');
+  color: #1e354d;
+}
+.carta-8 .letter-tag,
+.carta-8 .letter-author {
+  color: #3b6a94;
+}
+.carta-8 .letter-footer {
+  border-top-color: rgba(59, 106, 148, 0.28);
+}
+
+.carta-9 {
+  background-color: #faf8eb;
+  background-image: url('/assets/cartas/carta-9.webp');
+  color: #2b2a22;
+}
+.carta-9 .letter-body {
+  font-family: var(--font-serif);
+}
+.carta-9 .letter-tag,
+.carta-9 .letter-author {
+  color: #9b2c2c;
+}
+.carta-9 .letter-footer {
+  border-top-color: rgba(155, 44, 44, 0.25);
+}
+
+.carta-10 {
+  background-color: #fbeff1;
+  background-image: url('/assets/cartas/carta-10.webp');
+  color: #4a2531;
+}
+.carta-10 .letter-tag,
+.carta-10 .letter-author {
+  color: #9d4862;
+}
+.carta-10 .letter-footer {
+  border-top-color: rgba(157, 72, 98, 0.25);
+}
+
 /* Lista de cartas desbloqueadas para el dueño */
 .unlocked-grid {
   display: grid;
@@ -223,6 +306,15 @@
   min-height: 128px;
   padding: 18px 18px 14px;
   gap: 12px;
+}
+
+.unlocked-item .letter-card.carta-img {
+  max-width: none;
+  aspect-ratio: auto;
+  min-height: 150px;
+  padding: 26px 24px 20px;
+  background-size: cover;
+  background-position: center;
 }
 
 .unlocked-item .letter-body {
@@ -331,6 +423,55 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   color: rgba(42, 36, 32, 0.56);
+}
+
+/* Cartas ilustradas 7..10 a pantalla completa en modo Historia 9:16 */
+.story-frame.story-full-carta-7,
+.story-frame.story-full-carta-8,
+.story-frame.story-full-carta-9,
+.story-frame.story-full-carta-10 {
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  padding: 17% 12% 15%;
+}
+
+.story-frame.story-full-carta-7 {
+  background-color: #1d2637;
+  background-image: url('/assets/cartas/carta-7.webp');
+}
+.story-frame.story-full-carta-8 {
+  background-color: #edf6fb;
+  background-image: url('/assets/cartas/carta-8.webp');
+}
+.story-frame.story-full-carta-9 {
+  background-color: #faf8eb;
+  background-image: url('/assets/cartas/carta-9.webp');
+}
+.story-frame.story-full-carta-10 {
+  background-color: #fbeff1;
+  background-image: url('/assets/cartas/carta-10.webp');
+}
+
+.story-frame.story-full-carta-7 .letter-card,
+.story-frame.story-full-carta-8 .letter-card,
+.story-frame.story-full-carta-9 .letter-card,
+.story-frame.story-full-carta-10 .letter-card {
+  background: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  max-width: none;
+  aspect-ratio: auto;
+  min-height: 0;
+}
+
+.story-frame.story-dark-card .story-biz-name {
+  color: #f8f4e6;
+}
+.story-frame.story-dark-card .story-foot {
+  color: rgba(248, 244, 230, 0.72);
 }
 
 .story-controls {

@@ -1,6 +1,6 @@
 import {
   getInitials,
-  getMailboxSrc,
+  getMailboxConfig,
   LOGO_SHAPES,
   MAILBOXES,
   SUGGESTED_COLORS,
@@ -36,11 +36,13 @@ function updateLivePreview() {
   const stage = document.getElementById('preview-stage');
   stage.classList.toggle('is-light-brand', theme.isLightBrand);
 
+  const mbConfig = getMailboxConfig(state.buzon_id);
   const mbImg = document.getElementById('preview-mailbox-img');
-  mbImg.src = getMailboxSrc(state.buzon_id);
+  mbImg.src = mbConfig.src;
 
   const plaque = document.getElementById('preview-plaque');
   plaque.className = `mailbox-plaque shape-${state.logo_forma}`;
+  plaque.style.setProperty('--plaque-top', mbConfig.plaqueTop);
 
   const plaqueImg = document.getElementById('preview-plaque-img');
   const plaqueInit = document.getElementById('preview-plaque-initials');

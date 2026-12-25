@@ -333,3 +333,93 @@ test('flujo completo: creación, envío, privacidad pre-desbloqueo, OG público 
   assert.equal(env.DB._boards.size, 0);
   assert.equal(env.DB._messages.length, 0);
 });
+
+test('catálogo ampliado: acepta buzon_id 12 y carta_id 10, rechaza 13 y 11', async () => {
+  const env = createEnv();
+  const now = Date.parse('2026-12-26T12:00:00Z');
+
+  // Rechaza buzon_id: 13
+  const badBoardRes = await handleFetch(
+    new Request('http://localhost:8787/api/boards', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dueno_nombre: 'Ana',
+        nombre_negocio: 'Florería Sol',
+        logo_data: '',
+        logo_forma: 'circulo',
+        color_hex: '#FFFFFF',
+        buzon_id: 13,
+      }),
+    }),
+    env,
+    null,
+    now
+  );
+  assert.equal(badBoardRes.status, 400);
+
+  // Acepta buzon_id: 12
+  const okBoardRes = await handleFetch(
+    new Request('http://localhost:8787/api/boards', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dueno_nombre: 'Ana',
+        nombre_negocio: 'Florería Sol',
+        logo_data: '',
+        logo_forma: 'circulo',
+        color_hex: '#FFFFFF',
+        buzon_id: 12,
+      }),
+    }),
+    env,
+    null,
+    now
+  );
+  assert.equal(okBoardRes.status, 201);
+  const { slug } = await okBoardRes.json();
+
+  // OG apunta a og-buzon-12.jpg
+  const ogRes = await handleFetch(
+    new Request(`https://mibuzon.revista-backend.workers.dev/${slug}`),
+    env,
+    null,
+    now
+  );
+  const ogHtml = await ogRes.text();
+  assert.ok(ogHtml.includes('og-buzon-12.jpg'));
+
+  // Rechaza carta_id: 11
+  const badMsgRes = await handleFetch(
+    new Request(`http://localhost:8787/api/boards/${slug}/messages`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '5.6.7.8' },
+      body: JSON.stringify({
+        autor: 'Luis',
+        texto: 'Qué buen servicio todo el año.',
+        carta_id: 11,
+      }),
+    }),
+    env,
+    null,
+    now
+  );
+  assert.equal(badMsgRes.status, 400);
+
+  // Acepta carta_id: 10
+  const okMsgRes = await handleFetch(
+    new Request(`http://localhost:8787/api/boards/${slug}/messages`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '5.6.7.8' },
+      body: JSON.stringify({
+        autor: 'Luis',
+        texto: 'Qué buen servicio todo el año.',
+        carta_id: 10,
+      }),
+    }),
+    env,
+    null,
+    now
+  );
+  assert.equal(okMsgRes.status, 201);
+});

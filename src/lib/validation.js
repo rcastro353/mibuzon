@@ -1,3 +1,5 @@
+import { MAX_BUZON_ID, MAX_CARTA_ID } from './catalog.js';
+
 const VALID_LOGO_SHAPES = new Set(['cuadro', 'circulo', 'rectangulo']);
 const HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}$/;
 const DATA_IMAGE_RE = /^data:image\/(webp|jpeg|png);base64,([A-Za-z0-9+/=]+)$/;
@@ -39,8 +41,8 @@ export function validateBoardPayload(body) {
   if (!HEX_COLOR_RE.test(color_hex)) {
     return { ok: false, error: 'El color debe ser un código hexadecimal válido (ej. #C84B31).' };
   }
-  if (!Number.isInteger(buzon_id) || buzon_id < 1 || buzon_id > 6) {
-    return { ok: false, error: 'Selecciona uno de los 6 buzones disponibles.' };
+  if (!Number.isInteger(buzon_id) || buzon_id < 1 || buzon_id > MAX_BUZON_ID) {
+    return { ok: false, error: `Selecciona uno de los ${MAX_BUZON_ID} buzones disponibles.` };
   }
 
   if (logo_data) {
@@ -87,8 +89,8 @@ export function validateMessagePayload(body) {
   if (!texto || texto.length > 350) {
     return { ok: false, error: 'Tu mensaje debe tener entre 1 y 350 caracteres.' };
   }
-  if (!Number.isInteger(carta_id) || carta_id < 1 || carta_id > 6) {
-    return { ok: false, error: 'Selecciona uno de los 6 diseños de carta.' };
+  if (!Number.isInteger(carta_id) || carta_id < 1 || carta_id > MAX_CARTA_ID) {
+    return { ok: false, error: `Selecciona uno de los ${MAX_CARTA_ID} diseños de carta.` };
   }
 
   return {

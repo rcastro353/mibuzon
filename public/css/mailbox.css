@@ -103,7 +103,7 @@
 .mailbox-plaque {
   position: absolute;
   left: 50%;
-  top: 68%;
+  top: var(--plaque-top, 68%);
   transform: translate(-50%, -50%);
   background: #ffffff;
   border: 2.5px solid var(--brand-accent);
@@ -337,6 +337,26 @@
 .env-carta-6 {
   background: #f7f8fa;
   --seal-color: #334155;
+}
+.env-carta-7 {
+  background: #1d2637;
+  border-color: rgba(232, 201, 120, 0.52);
+  --seal-color: #e8c978;
+}
+.env-carta-8 {
+  background: #edf6fb;
+  border-color: rgba(59, 106, 148, 0.25);
+  --seal-color: #f6c95e;
+}
+.env-carta-9 {
+  background: #faf8eb;
+  border-color: rgba(155, 44, 44, 0.25);
+  --seal-color: #9b2c2c;
+}
+.env-carta-10 {
+  background: #fbeff1;
+  border-color: rgba(157, 72, 98, 0.25);
+  --seal-color: #c26a84;
 }
 
 @media (prefers-reduced-motion: reduce) {
