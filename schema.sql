@@ -4,6 +4,7 @@ PRAGMA foreign_keys = ON;
 CREATE TABLE IF NOT EXISTS boards (
   slug TEXT PRIMARY KEY,
   token_hash TEXT NOT NULL,
+  private_key TEXT NOT NULL DEFAULT '',
   dueno_nombre TEXT NOT NULL,
   nombre_negocio TEXT NOT NULL,
   logo_data TEXT NOT NULL DEFAULT '',

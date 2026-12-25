@@ -70,10 +70,11 @@ function createMockD1() {
       },
       async run() {
         if (normalized.startsWith('INSERT INTO boards')) {
-          const [slug, token_hash, dueno_nombre, nombre_negocio, logo_data, logo_forma, color_hex, buzon_id] = params;
+          const [slug, token_hash, private_key, dueno_nombre, nombre_negocio, logo_data, logo_forma, color_hex, buzon_id] = params;
           boards.set(slug, {
             slug,
             token_hash,
+            private_key,
             dueno_nombre,
             nombre_negocio,
             logo_data,
@@ -213,10 +214,19 @@ test('flujo completo: creación, envío, privacidad pre-desbloqueo, OG público 
   assert.equal(created.slug, 'cafe-la-esquina');
   assert.ok(created.privateKey.length >= 16);
 
-  // Confirmar que token_hash NO almacena la clave en plano
+  // Confirmar que token_hash NO almacena la clave en plano, pero private_key sí se guarda para recuperación admin
   const storedBoard = env.DB._boards.get(created.slug);
   assert.notEqual(storedBoard.token_hash, created.privateKey);
   assert.equal(storedBoard.token_hash, await sha256Hex(created.privateKey));
+  assert.equal(storedBoard.private_key, created.privateKey);
+
+  // Confirmar que GET público /api/boards/:slug NUNCA expone private_key ni token_hash
+  const publicBoardRaw = await (
+    await handleFetch(new Request(`http://localhost:8787/api/boards/${created.slug}`), env, null, beforeUnlock)
+  ).text();
+  assert.equal(publicBoardRaw.includes('private_key'), false);
+  assert.equal(publicBoardRaw.includes('token_hash'), false);
+  assert.equal(publicBoardRaw.includes(created.privateKey), false);
 
   // 2. Enviar una carta válida
   const secretAuthor = 'María Secreta';

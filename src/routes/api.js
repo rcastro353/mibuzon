@@ -131,12 +131,13 @@ export async function handleApi(request, env, ctx, nowMs = Date.now()) {
     const tokenHash = await sha256Hex(privateKey);
 
     await env.DB.prepare(
-      `INSERT INTO boards (slug, token_hash, dueno_nombre, nombre_negocio, logo_data, logo_forma, color_hex, buzon_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO boards (slug, token_hash, private_key, dueno_nombre, nombre_negocio, logo_data, logo_forma, color_hex, buzon_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
       .bind(
         slug,
         tokenHash,
+        privateKey,
         validation.data.dueno_nombre,
         validation.data.nombre_negocio,
         validation.data.logo_data,
