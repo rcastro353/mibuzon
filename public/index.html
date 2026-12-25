@@ -16,9 +16,8 @@
 <body class="page-pastel">
   <main class="container">
     <header class="brand-header">
-      <p class="eyebrow">Cierre de año · 2026</p>
       <h1 class="title-xl">Crea el buzón de tu emprendimiento</h1>
-      <p class="muted">Recibe cartas de fin de año de tus clientes. Sin cuentas, sin contraseñas y gratis. Ábrelas el 31 de diciembre.</p>
+      <p class="muted">Recibe cartas de fin de año de tus clientes. Sin cuentas, sin contraseñas y <strong>gratis</strong>. Ábrelas el 31 de diciembre.</p>
     </header>
 
     <!-- PANTALLA 1: FORMULARIO DE CREACIÓN -->
@@ -61,7 +60,7 @@
           <div class="logo-upload-row">
             <label class="file-btn" for="logo-input">
               <span id="logo-btn-text">Subir logo (se comprime solo)</span>
-              <input id="logo-input" type="file" accept="image/png,image/jpeg,image/webp">
+              <input id="logo-input" type="file" accept="image/*">
             </label>
             <button id="logo-clear-btn" type="button" class="btn btn-secondary btn-sm hidden" style="width:auto;">
               Quitar
@@ -95,18 +94,13 @@
           <div id="swatch-row" class="swatch-row" aria-label="Colores sugeridos"></div>
         </div>
 
-        <div class="field">
-          <span class="field-label">Elige tu buzón</span>
-          <div id="buzon-grid" class="grid-3x2" role="radiogroup" aria-label="Estilos de buzón"></div>
-        </div>
-
-        <!-- VISTA PREVIA EN VIVO -->
+        <!-- VISTA PREVIA EN VIVO (arriba del selector de buzón) -->
         <div class="field">
           <span class="field-label">Vista previa en vivo</span>
           <div id="preview-stage" class="mailbox-stage is-light-brand">
             <span class="mailbox-stage-badge">Así se verá</span>
             <div class="mailbox-figure">
-              <img id="preview-mailbox-img" class="mailbox-img" src="/assets/buzones/buzon-1.webp" alt="Vista previa del buzón">
+              <img id="preview-mailbox-img" class="mailbox-img" src="/assets/buzones/buzon-7.webp" alt="Vista previa del buzón">
               <div id="preview-plaque" class="mailbox-plaque shape-circulo">
                 <span id="preview-plaque-initials" class="mailbox-plaque-initials">MB</span>
                 <img id="preview-plaque-img" class="hidden" alt="Logo del negocio">
@@ -116,7 +110,11 @@
           </div>
         </div>
 
-        <div id="create-turnstile" class="turnstile-slot"></div>
+        <div class="field">
+          <span class="field-label">Elige tu buzón</span>
+          <div id="buzon-grid" class="grid-3x2" role="radiogroup" aria-label="Estilos de buzón"></div>
+        </div>
+
         <div id="create-error" class="alert alert-error hidden" role="alert"></div>
 
         <button id="create-submit" type="submit" class="btn btn-primary">

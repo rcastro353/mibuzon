@@ -10,7 +10,6 @@ import {
   clearNode,
   copyToClipboard,
   el,
-  mountTurnstile,
   setText,
   shareWhatsAppOrNative,
   showToast,
@@ -19,6 +18,7 @@ import {
 } from './shared/dom.js';
 
 const MAX_VISIBLE_ENVELOPES = 18;
+const SHARE_CAPTION = 'Déjame una cartita en mi buzón, las abriremos el 31 de diciembre';
 
 const state = {
   slug: '',
@@ -28,10 +28,8 @@ const state = {
   submissionsCloseAt: null,
   unlockAt: null,
   selectedCartaId: 1,
-  turnstileSiteKey: '',
-  turnstileHandle: null,
   messages: [],
-  activeMessage: null,
+  activeIndex: -1,
   countdownTimer: null,
 };
 
@@ -104,8 +102,8 @@ function updateLiveLetterPreview() {
   const autor = document.getElementById('msg-autor').value.trim();
 
   setText('live-letter-tag', style.tag);
-  setText('live-letter-body', texto || 'Tu mensaje aparecerá aquí mientras escribes...');
-  setText('live-letter-author', `Con cariño, ${autor || 'Tu nombre'}`);
+  setText('live-letter-body', texto);
+  setText('live-letter-author', autor ? `Con cariño, ${autor}` : '');
 }
 
 function showPublicError(msg) {
@@ -160,12 +158,6 @@ function bindPublicForm() {
       return;
     }
 
-    const token = state.turnstileHandle ? state.turnstileHandle.getToken() : '';
-    if (state.turnstileSiteKey && !token) {
-      showPublicError('Completa la verificación de seguridad antes de enviar tu carta.');
-      return;
-    }
-
     submitBtn.disabled = true;
     submitBtn.textContent = 'Enviando...';
 
@@ -177,7 +169,6 @@ function bindPublicForm() {
           autor,
           texto,
           carta_id: state.selectedCartaId,
-          turnstile_token: token,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -189,11 +180,12 @@ function bindPublicForm() {
           return;
         }
         showPublicError(data.error || 'No pudimos enviar tu carta. Intenta nuevamente.');
-        if (state.turnstileHandle) state.turnstileHandle.reset();
         return;
       }
 
       form.classList.add('hidden');
+      const outerCta = document.getElementById('public-create-cta');
+      if (outerCta) outerCta.classList.add('hidden');
       setText(
         'sent-desc',
         `Tu mensaje para ${state.board.nombre_negocio} quedó guardado en el buzón y se abrirá el 31 de diciembre.`
@@ -202,23 +194,10 @@ function bindPublicForm() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
       showPublicError('Sin conexión. Revisa tu internet e intenta nuevamente.');
-      if (state.turnstileHandle) state.turnstileHandle.reset();
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = 'Enviar mi carta';
     }
-  });
-
-  document.getElementById('send-another-btn').addEventListener('click', () => {
-    form.reset();
-    state.selectedCartaId = 1;
-    syncCounters();
-    renderCartaGrid();
-    updateLiveLetterPreview();
-    showPublicError('');
-    if (state.turnstileHandle) state.turnstileHandle.reset();
-    document.getElementById('sent-view').classList.add('hidden');
-    form.classList.remove('hidden');
   });
 }
 
@@ -237,7 +216,6 @@ async function initPublicView() {
     state.board = data.board;
     state.submissionsCloseAt = data.submissionsCloseAt;
     state.unlockAt = data.unlockAt;
-    state.turnstileSiteKey = data.turnstileSiteKey || '';
 
     applyBoardVisuals(data.board);
     const mbConfig = getMailboxConfig(data.board.buzon_id);
@@ -272,12 +250,6 @@ async function initPublicView() {
       renderCartaGrid();
       updateLiveLetterPreview();
       bindPublicForm();
-      if (state.turnstileSiteKey) {
-        state.turnstileHandle = await mountTurnstile(
-          document.getElementById('msg-turnstile'),
-          state.turnstileSiteKey
-        );
-      }
     }
 
     showView('public-view');
@@ -289,7 +261,6 @@ async function initPublicView() {
 /* ================= VISTA PRIVADA DEL DUEÑO ================= */
 
 function deterministicRotation(index, seed) {
-  // Rotación orgánica determinista entre -6deg y +6deg
   const x = Math.sin((index + 1) * 12.9898 + seed * 78.233) * 43758.5453;
   const frac = x - Math.floor(x);
   return (frac * 12 - 6).toFixed(1);
@@ -378,10 +349,20 @@ function renderLockedPile(sobres, total) {
   storageSet(seenKey, String(total));
 }
 
-function openStoryModal(msg) {
-  state.activeMessage = msg;
+function updateStoryNavButtons() {
+  const prevBtn = document.getElementById('story-prev-btn');
+  const nextBtn = document.getElementById('story-next-btn');
+  const total = state.messages.length;
+  prevBtn.disabled = total <= 1 || state.activeIndex <= 0;
+  nextBtn.disabled = total <= 1 || state.activeIndex >= total - 1;
+}
+
+function openStoryModal(index) {
+  if (index < 0 || index >= state.messages.length) return;
+  state.activeIndex = index;
+  const msg = state.messages[index];
+
   const modal = document.getElementById('story-modal');
-  modal.classList.remove('clean-mode');
   modal.classList.remove('hidden');
 
   const chip = document.getElementById('story-logo-chip');
@@ -413,14 +394,13 @@ function openStoryModal(msg) {
   setText('story-letter-body', msg.texto);
   setText('story-letter-author', `— ${msg.autor}`);
 
-  setText('story-clean-btn', 'Modo limpio');
+  updateStoryNavButtons();
 }
 
 function closeStoryModal() {
   document.getElementById('story-modal').classList.add('hidden');
-  document.getElementById('story-modal').classList.remove('clean-mode');
   document.getElementById('story-frame').className = 'story-frame';
-  state.activeMessage = null;
+  state.activeIndex = -1;
 }
 
 function renderUnlockedList() {
@@ -434,31 +414,32 @@ function renderUnlockedList() {
       : `Tienes ${count} ${count === 1 ? 'carta desbloqueada' : 'cartas desbloqueadas'}`
   );
 
-  for (const msg of state.messages) {
+  state.messages.forEach((msg, index) => {
     const style = getLetterStyle(msg.carta_id);
     const btn = el(
       'button',
       {
         type: 'button',
         className: 'unlocked-item',
-        onClick: () => openStoryModal(msg),
+        onClick: () => openStoryModal(index),
       },
       [
         el(
           'article',
           { className: `letter-card carta-${style.id}${style.isImage ? ' carta-img' : ''}` },
           [
-          el('div', { className: 'letter-tag', text: style.tag }),
-          el('p', { className: 'letter-body', text: msg.texto }),
-          el('div', { className: 'letter-footer' }, [
-            el('span', { className: 'letter-author', text: `— ${msg.autor}` }),
-            el('span', { className: 'small', text: 'Abrir 9:16 →' }),
-          ]),
-        ]),
+            el('div', { className: 'letter-tag', text: style.tag }),
+            el('p', { className: 'letter-body', text: msg.texto }),
+            el('div', { className: 'letter-footer' }, [
+              el('span', { className: 'letter-author', text: `— ${msg.autor}` }),
+              el('span', { className: 'small', text: 'Abrir 9:16 →' }),
+            ]),
+          ]
+        ),
       ]
     );
     list.appendChild(btn);
-  }
+  });
 }
 
 function bindPrivateControls() {
@@ -468,43 +449,32 @@ function bindPrivateControls() {
   });
 
   document.getElementById('owner-share-public-btn').addEventListener('click', async () => {
-    const text = `Déjame una carta con tu nombre en el buzón de fin de año de ${state.board.nombre_negocio} ✉️ Las abro el 31 de diciembre:`;
     await shareWhatsAppOrNative({
       title: `Buzón de ${state.board.nombre_negocio}`,
-      text,
+      text: SHARE_CAPTION,
       url: state.publicUrl,
     });
   });
 
-  const modal = document.getElementById('story-modal');
-  const cleanBtn = document.getElementById('story-clean-btn');
-  const toggleClean = () => {
-    const clean = modal.classList.toggle('clean-mode');
-    cleanBtn.textContent = clean ? 'Mostrar controles' : 'Modo limpio';
-    if (clean) showToast('Toca la pantalla para volver a mostrar los botones');
-  };
-
-  cleanBtn.addEventListener('click', (ev) => {
-    ev.stopPropagation();
-    toggleClean();
-  });
-
-  document.getElementById('story-frame').addEventListener('click', () => {
-    if (modal.classList.contains('clean-mode')) {
-      toggleClean();
-    } else {
-      toggleClean();
+  document.getElementById('story-prev-btn').addEventListener('click', () => {
+    if (state.activeIndex > 0) {
+      openStoryModal(state.activeIndex - 1);
     }
   });
 
-  document.getElementById('story-close-btn').addEventListener('click', (ev) => {
-    ev.stopPropagation();
+  document.getElementById('story-next-btn').addEventListener('click', () => {
+    if (state.activeIndex < state.messages.length - 1) {
+      openStoryModal(state.activeIndex + 1);
+    }
+  });
+
+  document.getElementById('story-close-btn').addEventListener('click', () => {
     closeStoryModal();
   });
 
   document.getElementById('story-hide-msg-btn').addEventListener('click', async (ev) => {
-    ev.stopPropagation();
-    const target = state.activeMessage;
+    const idx = state.activeIndex;
+    const target = state.messages[idx];
     if (!target) return;
     const hideBtn = ev.currentTarget;
     hideBtn.disabled = true;
@@ -527,14 +497,18 @@ function bindPrivateControls() {
         return;
       }
       state.messages = state.messages.filter((m) => m.id !== target.id);
-      closeStoryModal();
       renderUnlockedList();
       showToast('Carta ocultada');
+      if (state.messages.length === 0) {
+        closeStoryModal();
+      } else {
+        openStoryModal(Math.min(idx, state.messages.length - 1));
+      }
     } catch {
       showToast('Error de conexión al ocultar la carta.');
     } finally {
       hideBtn.disabled = false;
-      hideBtn.textContent = 'Ocultar esta carta';
+      hideBtn.textContent = 'Ocultar carta';
     }
   });
 }

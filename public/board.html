@@ -94,20 +94,18 @@
           <span class="field-label">Así se verá tu carta</span>
           <article id="live-letter-card" class="letter-card carta-1">
             <div id="live-letter-tag" class="letter-tag">Carta de fin de año</div>
-            <p id="live-letter-body" class="letter-body">Tu mensaje aparecerá aquí mientras escribes...</p>
+            <p id="live-letter-body" class="letter-body"></p>
             <div class="letter-footer">
-              <span id="live-letter-author" class="letter-author">Con cariño, Tu nombre</span>
+              <span id="live-letter-author" class="letter-author"></span>
             </div>
           </article>
         </div>
 
-        <div id="msg-turnstile" class="turnstile-slot"></div>
         <div id="msg-error" class="alert alert-error hidden" role="alert"></div>
 
         <button id="msg-submit" type="submit" class="btn btn-primary">
           Enviar mi carta
         </button>
-        <p class="disclaimer-note">Las cartas pasan por un filtro anti-ofensas antes de abrirse el 31 de diciembre.</p>
       </form>
 
       <!-- Pantalla de agradecimiento tras enviar -->
@@ -118,12 +116,10 @@
         </div>
         <h2 class="title-lg">¡Tu carta fue entregada!</h2>
         <p id="sent-desc" class="muted">Se abrirá el 31 de diciembre. Gracias por dejar un mensaje tan bonito.</p>
-        <button id="send-another-btn" type="button" class="btn btn-secondary btn-sm">Enviar otra carta</button>
+        <a href="/" class="btn btn-primary">Yo también quiero mi buzón 📮</a>
       </div>
 
-      <p class="footer-cta">
-        ¿Tienes un emprendimiento? <a href="/">Crea tu buzón gratis</a>
-      </p>
+      <a id="public-create-cta" href="/" class="btn btn-outline">Yo también quiero mi buzón 📮</a>
     </section>
 
     <!-- VISTA PRIVADA DEL DUEÑO (/{slug}?k={clave}) -->
@@ -194,9 +190,10 @@
     </div>
 
     <div id="story-controls" class="story-controls">
-      <button id="story-clean-btn" type="button" class="btn btn-primary btn-sm">Modo limpio</button>
-      <button id="story-close-btn" type="button" class="btn btn-secondary btn-sm">Cerrar</button>
-      <button id="story-hide-msg-btn" type="button" class="btn btn-danger-ghost btn-sm btn-hide-msg">Ocultar esta carta</button>
+      <button id="story-prev-btn" type="button" class="btn btn-secondary btn-sm">← Anterior</button>
+      <button id="story-next-btn" type="button" class="btn btn-secondary btn-sm">Siguiente →</button>
+      <button id="story-hide-msg-btn" type="button" class="btn btn-danger-ghost btn-sm">Ocultar carta</button>
+      <button id="story-close-btn" type="button" class="btn btn-outline btn-sm">Cerrar</button>
     </div>
   </div>
 

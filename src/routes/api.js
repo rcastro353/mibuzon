@@ -9,7 +9,6 @@ import {
   timingSafeEqual,
 } from '../lib/crypto.js';
 import { jsonResponse, resolvePublicOrigin } from '../lib/security.js';
-import { isDevBypassAllowed, verifyTurnstile } from '../lib/turnstile.js';
 import { checkRateLimit, validateBoardPayload, validateMessagePayload } from '../lib/validation.js';
 import { checkTextModeration, MODERATION_ERROR_MESSAGE } from '../moderation/filter.js';
 
@@ -97,8 +96,8 @@ export async function handleApi(request, env, ctx, nowMs = Date.now()) {
     return jsonResponse(
       {
         appName: env?.APP_NAME || 'Mi Buzón',
-        turnstileSiteKey: String(env?.TURNSTILE_SITE_KEY ?? '').trim(),
-        devTurnstileBypass: isDevBypassAllowed(env, request.url),
+        turnstileSiteKey: '',
+        devTurnstileBypass: true,
         submissionsCloseAt: dates.submissionsCloseAt,
         unlockAt: dates.unlockAt,
         serverNow: new Date(nowMs).toISOString(),
@@ -112,12 +111,6 @@ export async function handleApi(request, env, ctx, nowMs = Date.now()) {
   if (path === '/api/boards' && method === 'POST') {
     const body = await readJsonBody(request);
     if (!body) return jsonResponse({ error: 'Solicitud JSON inválida.' }, 400);
-
-    const ip = getClientIp(request);
-    const turnstile = await verifyTurnstile(body.turnstile_token, ip, env, request.url);
-    if (!turnstile.ok) {
-      return jsonResponse({ error: turnstile.error }, turnstile.status || 400);
-    }
 
     const validation = validateBoardPayload(body);
     if (!validation.ok) {
@@ -213,8 +206,8 @@ export async function handleApi(request, env, ctx, nowMs = Date.now()) {
       appName: env?.APP_NAME || 'Mi Buzón',
       submissionsCloseAt: dates.submissionsCloseAt,
       unlockAt: dates.unlockAt,
-      turnstileSiteKey: String(env?.TURNSTILE_SITE_KEY ?? '').trim(),
-      devTurnstileBypass: isDevBypassAllowed(env, request.url),
+      turnstileSiteKey: '',
+      devTurnstileBypass: true,
       messageCount,
       isFull: messageCount >= BOARD_FULL_DISPLAY_LIMIT,
     };
@@ -252,10 +245,6 @@ export async function handleApi(request, env, ctx, nowMs = Date.now()) {
     if (!body) return jsonResponse({ error: 'Solicitud JSON inválida.' }, 400);
 
     const ip = getClientIp(request);
-    const turnstile = await verifyTurnstile(body.turnstile_token, ip, env, request.url);
-    if (!turnstile.ok) {
-      return jsonResponse({ error: turnstile.error }, turnstile.status || 400);
-    }
 
     const boardExists = await env.DB.prepare('SELECT 1 FROM boards WHERE slug = ? LIMIT 1')
       .bind(slug)

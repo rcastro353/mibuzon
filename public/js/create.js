@@ -11,12 +11,14 @@ import {
   clearNode,
   copyToClipboard,
   el,
-  mountTurnstile,
   setText,
   shareWhatsAppOrNative,
   showToast,
 } from './shared/dom.js';
 import { compressLogoFile } from './shared/image.js';
+
+const DEFAULT_BUZON_ID = 7;
+const SHARE_CAPTION = 'Déjame una cartita en mi buzón, las abriremos el 31 de diciembre';
 
 const state = {
   dueno_nombre: '',
@@ -24,10 +26,7 @@ const state = {
   logo_data: '',
   logo_forma: 'circulo',
   color_hex: '#FFFFFF',
-  buzon_id: 1,
-  turnstileSiteKey: '',
-  devTurnstileBypass: false,
-  turnstileHandle: null,
+  buzon_id: DEFAULT_BUZON_ID,
   created: null,
 };
 
@@ -61,7 +60,6 @@ function updateLivePreview() {
     state.nombre_negocio.trim() || 'Tu emprendimiento'
   );
 
-  // Marcar swatch activo si coincide
   document.querySelectorAll('#swatch-row .swatch').forEach((btn) => {
     btn.classList.toggle(
       'is-active',
@@ -276,12 +274,6 @@ function bindEvents() {
       return;
     }
 
-    const token = state.turnstileHandle ? state.turnstileHandle.getToken() : '';
-    if (state.turnstileSiteKey && !token) {
-      showError('Completa la verificación de seguridad antes de crear tu buzón.');
-      return;
-    }
-
     submitBtn.disabled = true;
     submitBtn.textContent = 'Creando tu buzón...';
 
@@ -296,19 +288,16 @@ function bindEvents() {
           logo_forma: state.logo_forma,
           color_hex: normalizeHex(state.color_hex),
           buzon_id: state.buzon_id,
-          turnstile_token: token,
         }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         showError(data.error || 'No pudimos crear tu buzón. Intenta nuevamente.');
-        if (state.turnstileHandle) state.turnstileHandle.reset();
         return;
       }
       showDeliveryView(data);
     } catch {
       showError('Sin conexión. Revisa tu internet e intenta nuevamente.');
-      if (state.turnstileHandle) state.turnstileHandle.reset();
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = 'Crea mi buzón';
@@ -324,17 +313,16 @@ function bindEvents() {
 
   document.getElementById('share-public-btn').addEventListener('click', async () => {
     if (!state.created) return;
-    const caption = `Déjame una carta con tu nombre en el buzón de fin de año de ${state.created.board.nombre_negocio} ✉️ Las abro el 31 de diciembre:`;
     await shareWhatsAppOrNative({
       title: `Buzón de ${state.created.board.nombre_negocio}`,
-      text: caption,
+      text: SHARE_CAPTION,
       url: state.created.publicUrl,
     });
   });
 
   document.getElementById('copy-story-caption-btn').addEventListener('click', async () => {
     if (!state.created) return;
-    const caption = `Déjame una carta de fin de año en mi buzón ✉️ Las abro el 31 de diciembre:\n${state.created.publicUrl}`;
+    const caption = `${SHARE_CAPTION}\n${state.created.publicUrl}`;
     const ok = await copyToClipboard(caption);
     showToast(ok ? '¡Texto para Historia copiado!' : 'Copia el texto manualmente');
   });
@@ -354,7 +342,7 @@ function bindEvents() {
     state.logo_data = '';
     state.logo_forma = 'circulo';
     state.color_hex = '#FFFFFF';
-    state.buzon_id = 1;
+    state.buzon_id = DEFAULT_BUZON_ID;
     logoBtnText.textContent = 'Subir logo (se comprime solo)';
     logoClearBtn.classList.add('hidden');
     logoStatus.textContent = 'Si no subes logo, la plaquita mostrará tus iniciales automáticamente.';
@@ -365,34 +353,16 @@ function bindEvents() {
     renderShapes();
     renderMailboxes();
     updateLivePreview();
-    if (state.turnstileHandle) state.turnstileHandle.reset();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 }
 
-async function init() {
+function init() {
   renderShapes();
   renderSwatches();
   renderMailboxes();
   updateLivePreview();
   bindEvents();
-
-  try {
-    const res = await fetch('/api/config', { cache: 'no-store' });
-    if (res.ok) {
-      const cfg = await res.json();
-      state.turnstileSiteKey = cfg.turnstileSiteKey || '';
-      state.devTurnstileBypass = Boolean(cfg.devTurnstileBypass);
-      if (state.turnstileSiteKey) {
-        state.turnstileHandle = await mountTurnstile(
-          document.getElementById('create-turnstile'),
-          state.turnstileSiteKey
-        );
-      }
-    }
-  } catch {
-    // Continuar; si falla el backend el usuario verá aviso al enviar
-  }
 }
 
 init();

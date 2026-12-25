@@ -1,19 +1,21 @@
 export const MAX_BUZON_ID = 12;
 export const MAX_CARTA_ID = 10;
 
+// Orden de visualización: primero los 6 buzones personalizados (7..12), luego los 6 originales (1..6).
+// Los IDs se mantienen intactos para no afectar buzones ya guardados en D1 ni las imágenes OG.
 export const MAILBOXES = [
-  { id: 1, label: 'Rojo postal', src: '/assets/buzones/buzon-1.webp', plaqueTop: '68%' },
-  { id: 2, label: 'Verde pino', src: '/assets/buzones/buzon-2.webp', plaqueTop: '68%' },
-  { id: 3, label: 'Azul noche', src: '/assets/buzones/buzon-3.webp', plaqueTop: '68%' },
-  { id: 4, label: 'Crema artesanal', src: '/assets/buzones/buzon-4.webp', plaqueTop: '68%' },
-  { id: 5, label: 'Terracota', src: '/assets/buzones/buzon-5.webp', plaqueTop: '68%' },
-  { id: 6, label: 'Carbón dorado', src: '/assets/buzones/buzon-6.webp', plaqueTop: '68%' },
   { id: 7, label: 'Rojo navideño', src: '/assets/buzones/buzon-7.webp', plaqueTop: '75.9%' },
   { id: 8, label: 'Madera navideña', src: '/assets/buzones/buzon-8.webp', plaqueTop: '75.3%' },
   { id: 9, label: 'Rosa pajarito', src: '/assets/buzones/buzon-9.webp', plaqueTop: '83.4%' },
   { id: 10, label: 'Celeste pastel', src: '/assets/buzones/buzon-10.webp', plaqueTop: '76.4%' },
   { id: 11, label: 'Negro elegante', src: '/assets/buzones/buzon-11.webp', plaqueTop: '76.1%' },
   { id: 12, label: 'Rosa lazos', src: '/assets/buzones/buzon-12.webp', plaqueTop: '75.7%' },
+  { id: 1, label: 'Rojo postal', src: '/assets/buzones/buzon-1.webp', plaqueTop: '68%' },
+  { id: 2, label: 'Verde pino', src: '/assets/buzones/buzon-2.webp', plaqueTop: '68%' },
+  { id: 3, label: 'Azul noche', src: '/assets/buzones/buzon-3.webp', plaqueTop: '68%' },
+  { id: 4, label: 'Crema artesanal', src: '/assets/buzones/buzon-4.webp', plaqueTop: '68%' },
+  { id: 5, label: 'Terracota', src: '/assets/buzones/buzon-5.webp', plaqueTop: '68%' },
+  { id: 6, label: 'Carbón dorado', src: '/assets/buzones/buzon-6.webp', plaqueTop: '68%' },
 ];
 
 export const LETTER_STYLES = [
@@ -62,12 +64,13 @@ export const LETTER_STYLES = [
 ];
 
 export const SUGGESTED_COLORS = [
-  { hex: '#FFFFFF', label: 'Blanco' },
-  { hex: '#C84B31', label: 'Terracota' },
-  { hex: '#2D6A4F', label: 'Verde pino' },
-  { hex: '#1D3557', label: 'Azul marino' },
-  { hex: '#7C3AED', label: 'Uva' },
-  { hex: '#D97706', label: 'Ámbar' },
+  { hex: '#F9C6D0', label: 'Rosadito pastel' },
+  { hex: '#B8E0F6', label: 'Celestito pastel' },
+  { hex: '#E11D74', label: 'Rosado fucsia' },
+  { hex: '#14B8A6', label: 'Turquesa' },
+  { hex: '#1F1F1F', label: 'Negro' },
+  { hex: '#00A86B', label: 'Verde jade' },
+  { hex: '#7C3AED', label: 'Morado' },
 ];
 
 export const LOGO_SHAPES = [
