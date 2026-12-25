@@ -558,6 +558,17 @@ async function initPrivateView() {
         'private-subtitle',
         'Tus cartas de fin de año ya están abiertas y listas para compartir en Historias o Estados.'
       );
+      const wishEl = document.getElementById('focuz-wish-text');
+      if (wishEl) {
+        clearNode(wishEl);
+        wishEl.appendChild(
+          document.createTextNode('Este 2027 te deseamos de corazón mucho éxito en tu emprendimiento, porque ')
+        );
+        wishEl.appendChild(el('strong', { text: data.board.nombre_negocio }));
+        wishEl.appendChild(
+          document.createTextNode(' va a ser parte de un gran año lleno de clientes felices y muchas ventas.')
+        );
+      }
       document.getElementById('unlocked-panel').classList.remove('hidden');
       renderUnlockedList();
     }
