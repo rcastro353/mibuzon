@@ -1,3 +1,4 @@
+import { BOARD_FULL_DISPLAY_LIMIT, BOARD_HARD_MAX_MESSAGES } from '../lib/catalog.js';
 import {
   generateMessageId,
   generatePrivateKey,
@@ -13,7 +14,7 @@ import { checkRateLimit, validateBoardPayload, validateMessagePayload } from '..
 import { checkTextModeration, MODERATION_ERROR_MESSAGE } from '../moderation/filter.js';
 
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/;
-const PUBLIC_BOARD_CACHE_TTL = 'public, max-age=30, s-maxage=120, stale-while-revalidate=300';
+const PUBLIC_BOARD_CACHE_TTL = 'public, max-age=20, s-maxage=45, stale-while-revalidate=90';
 
 function getClientIp(request) {
   return (
@@ -200,6 +201,13 @@ export async function handleApi(request, env, ctx, nowMs = Date.now()) {
       });
     }
 
+    const countRow = await env.DB.prepare(
+      "SELECT COUNT(*) AS cnt FROM messages WHERE slug = ? AND estado != 'oculto'"
+    )
+      .bind(slug)
+      .first();
+    const messageCount = Number(countRow?.cnt ?? 0);
+
     const payload = {
       board: formatPublicBoard(row),
       appName: env?.APP_NAME || 'Mi Buzón',
@@ -207,6 +215,8 @@ export async function handleApi(request, env, ctx, nowMs = Date.now()) {
       unlockAt: dates.unlockAt,
       turnstileSiteKey: String(env?.TURNSTILE_SITE_KEY ?? '').trim(),
       devTurnstileBypass: isDevBypassAllowed(env, request.url),
+      messageCount,
+      isFull: messageCount >= BOARD_FULL_DISPLAY_LIMIT,
     };
 
     const res = jsonResponse(payload, 200, {
@@ -254,6 +264,23 @@ export async function handleApi(request, env, ctx, nowMs = Date.now()) {
       return jsonResponse({ error: 'No encontramos este buzón.' }, 404);
     }
 
+    const countRow = await env.DB.prepare(
+      "SELECT COUNT(*) AS cnt FROM messages WHERE slug = ? AND estado != 'oculto'"
+    )
+      .bind(slug)
+      .first();
+    const currentCount = Number(countRow?.cnt ?? 0);
+    if (currentCount >= BOARD_HARD_MAX_MESSAGES) {
+      return jsonResponse(
+        {
+          error: '¡Este buzón ya se llenó! Alcanzó el límite de cartas para este fin de año.',
+          full: true,
+        },
+        403,
+        { 'Cache-Control': 'no-store' }
+      );
+    }
+
     const salt = String(env?.IP_HASH_SALT || 'mibuzon-ip-salt');
     const ipHash = await hashIp(ip, salt);
     const rateCheck = await checkRateLimit(env.DB, slug, ipHash, nowMs);
@@ -282,6 +309,16 @@ export async function handleApi(request, env, ctx, nowMs = Date.now()) {
     )
       .bind(id, slug, validation.data.autor, validation.data.texto, validation.data.carta_id, ipHash)
       .run();
+
+    // Si alcanzó el umbral visual de "buzón lleno" (27), invalidar caché Edge pública
+    if (currentCount + 1 >= BOARD_FULL_DISPLAY_LIMIT) {
+      const cache = getEdgeCache();
+      if (cache) {
+        const cacheKey = new Request(`${url.origin}/api/boards/${slug}`, { method: 'GET' });
+        if (ctx?.waitUntil) ctx.waitUntil(cache.delete(cacheKey));
+        else await cache.delete(cacheKey);
+      }
+    }
 
     return jsonResponse({ ok: true, id }, 201, { 'Cache-Control': 'no-store' });
   }

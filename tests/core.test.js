@@ -27,6 +27,11 @@ function createMockD1() {
         if (normalized.includes('FROM boards WHERE slug = ?')) {
           return boards.get(params[0]) || null;
         }
+        if (normalized.includes("COUNT(*) AS cnt FROM messages WHERE slug = ? AND estado != 'oculto'")) {
+          const [slug] = params;
+          const cnt = messages.filter((m) => m.slug === slug && m.estado !== 'oculto').length;
+          return { cnt };
+        }
         if (normalized.includes('COUNT(*) AS cnt FROM messages WHERE slug = ?')) {
           const [slug, ipHash, since] = params;
           const cnt = messages.filter(
@@ -422,4 +427,78 @@ test('catálogo ampliado: acepta buzon_id 12 y carta_id 10, rechaza 13 y 11', as
     now
   );
   assert.equal(okMsgRes.status, 201);
+});
+
+test('límite por buzón: isFull en 27, permite 28-30 en vuelo y bloquea #31 con 403', async () => {
+  const env = createEnv();
+  const now = Date.parse('2026-12-26T12:00:00Z');
+
+  const boardRes = await handleFetch(
+    new Request('http://localhost:8787/api/boards', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dueno_nombre: 'Carlos',
+        nombre_negocio: 'Panadería Norte',
+        logo_data: '',
+        logo_forma: 'circulo',
+        color_hex: '#FFFFFF',
+        buzon_id: 7,
+      }),
+    }),
+    env,
+    null,
+    now
+  );
+  const { slug } = await boardRes.json();
+
+  const sendOne = (n) =>
+    handleFetch(
+      new Request(`http://localhost:8787/api/boards/${slug}/messages`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'CF-Connecting-IP': `10.0.0.${n}`,
+        },
+        body: JSON.stringify({
+          autor: `Cliente ${n}`,
+          texto: `Muchas felicidades por su excelente trabajo en el año 2026 (${n}).`,
+          carta_id: 1,
+        }),
+      }),
+      env,
+      null,
+      now
+    );
+
+  // Enviar 26 cartas: aún no está lleno
+  for (let i = 1; i <= 26; i++) {
+    const r = await sendOne(i);
+    assert.equal(r.status, 201, `Carta #${i} debió ser 201`);
+  }
+  const board26 = await (
+    await handleFetch(new Request(`http://localhost:8787/api/boards/${slug}`), env, null, now)
+  ).json();
+  assert.equal(board26.messageCount, 26);
+  assert.equal(board26.isFull, false);
+
+  // Carta #27: isFull pasa a true
+  assert.equal((await sendOne(27)).status, 201);
+  const board27 = await (
+    await handleFetch(new Request(`http://localhost:8787/api/boards/${slug}`), env, null, now)
+  ).json();
+  assert.equal(board27.messageCount, 27);
+  assert.equal(board27.isFull, true);
+
+  // Margen para envíos simultáneos en vuelo: #28, #29 y #30 pasan
+  for (let i = 28; i <= 30; i++) {
+    const r = await sendOne(i);
+    assert.equal(r.status, 201, `Carta #${i} (margen simultáneo) debió ser 201`);
+  }
+
+  // Carta #31: rechazada con 403 y full: true
+  const res31 = await sendOne(31);
+  assert.equal(res31.status, 403);
+  const body31 = await res31.json();
+  assert.equal(body31.full, true);
 });

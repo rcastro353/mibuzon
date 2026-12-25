@@ -22,8 +22,8 @@ PUBLIC_ORIGIN = "https://mibuzon.revista-backend.workers.dev"
 # Hora Nicaragua (UTC-6):
 # 30 de diciembre de 2026, 9:00 PM Managua -> cierre de recepción de cartas
 SUBMISSIONS_CLOSE_AT = "2026-12-31T03:00:00Z"
-# MODO PRUEBA TEMPORAL — volver a "2026-12-31T06:00:00Z" antes de lanzar al público
-UNLOCK_AT = "2026-12-25T00:00:00Z"
+# 31 de diciembre de 2026, 12:00 AM Managua -> desbloqueo del link privado
+UNLOCK_AT = "2026-12-31T06:00:00Z"
 # 31 de enero de 2027, 12:00 AM Managua -> purga automática por Cron Trigger
 PURGE_AT = "2027-01-31T06:00:00Z"
 # Si es "true", el 31 de diciembre solo se muestran cartas con estado = 'aprobado'

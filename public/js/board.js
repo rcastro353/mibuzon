@@ -182,6 +182,12 @@ function bindPublicForm() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
+        if (data.full) {
+          form.classList.add('hidden');
+          document.getElementById('full-banner').classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
         showPublicError(data.error || 'No pudimos enviar tu carta. Intenta nuevamente.');
         if (state.turnstileHandle) state.turnstileHandle.reset();
         return;
@@ -258,6 +264,9 @@ async function initPublicView() {
 
     if (isClosed) {
       document.getElementById('closed-banner').classList.remove('hidden');
+      document.getElementById('message-form').classList.add('hidden');
+    } else if (data.isFull) {
+      document.getElementById('full-banner').classList.remove('hidden');
       document.getElementById('message-form').classList.add('hidden');
     } else {
       renderCartaGrid();
