@@ -5,7 +5,13 @@ import {
   MAILBOXES,
   SUGGESTED_COLORS,
 } from './shared/config.js';
-import { applyBrandThemeToDocument, isValidHex, normalizeHex } from './shared/color.js';
+import {
+  applyBrandThemeToDocument,
+  hexToHsl,
+  hslToHex,
+  isValidHex,
+  normalizeHex,
+} from './shared/color.js';
 import {
   buildWhatsAppUrl,
   clearNode,
@@ -26,14 +32,55 @@ const state = {
   logo_data: '',
   logo_forma: 'circulo',
   color_hex: '#FFFFFF',
+  colorHsl: { h: 200, s: 72, l: 100 },
   buzon_id: DEFAULT_BUZON_ID,
   created: null,
 };
+
+function updateBrightnessTrack() {
+  const slider = document.getElementById('brightness-slider');
+  if (!slider) return;
+  const { h, s } = state.colorHsl;
+  const trackSat = s > 0 ? Math.max(40, s) : 0;
+  slider.style.background = `linear-gradient(to right, hsl(${h}, ${trackSat}%, 10%) 0%, hsl(${h}, ${trackSat}%, 50%) 50%, #FFFFFF 100%)`;
+}
+
+function syncColorControlsFromHex(rawHex, { updateHexInput = true } = {}) {
+  const hex = normalizeHex(rawHex, state.color_hex);
+  state.color_hex = hex;
+
+  const parsed = hexToHsl(hex);
+  // Preservar el tono anterior cuando el color es acromático (blanco/negro/gris)
+  state.colorHsl = {
+    h: parsed.s === 0 ? state.colorHsl.h : parsed.h,
+    s: parsed.s,
+    l: parsed.l,
+  };
+
+  const previewBtn = document.getElementById('color-preview-btn');
+  if (previewBtn) previewBtn.style.backgroundColor = hex;
+
+  if (updateHexInput) {
+    const hexInput = document.getElementById('color-hex');
+    if (hexInput) hexInput.value = hex;
+  }
+
+  const hueSlider = document.getElementById('hue-slider');
+  if (hueSlider) hueSlider.value = String(state.colorHsl.h);
+
+  const brightSlider = document.getElementById('brightness-slider');
+  if (brightSlider) brightSlider.value = String(Math.max(8, state.colorHsl.l));
+
+  updateBrightnessTrack();
+}
 
 function updateLivePreview() {
   const theme = applyBrandThemeToDocument(state.color_hex);
   const stage = document.getElementById('preview-stage');
   stage.classList.toggle('is-light-brand', theme.isLightBrand);
+
+  const previewBtn = document.getElementById('color-preview-btn');
+  if (previewBtn) previewBtn.style.backgroundColor = normalizeHex(state.color_hex);
 
   const mbConfig = getMailboxConfig(state.buzon_id);
   const mbImg = document.getElementById('preview-mailbox-img');
@@ -105,9 +152,7 @@ function renderSwatches() {
       'aria-label': `Color ${item.label}`,
       dataset: { hex: item.hex },
       onClick: () => {
-        state.color_hex = item.hex;
-        document.getElementById('color-picker').value = item.hex;
-        document.getElementById('color-hex').value = item.hex;
+        syncColorControlsFromHex(item.hex);
         updateLivePreview();
       },
     });
@@ -184,8 +229,12 @@ function bindEvents() {
   const logoClearBtn = document.getElementById('logo-clear-btn');
   const logoBtnText = document.getElementById('logo-btn-text');
   const logoStatus = document.getElementById('logo-status');
-  const colorPicker = document.getElementById('color-picker');
   const colorHexInput = document.getElementById('color-hex');
+  const colorPreviewBtn = document.getElementById('color-preview-btn');
+  const colorPanelToggle = document.getElementById('color-panel-toggle');
+  const colorSlidersPanel = document.getElementById('color-sliders-panel');
+  const hueSlider = document.getElementById('hue-slider');
+  const brightSlider = document.getElementById('brightness-slider');
   const form = document.getElementById('create-form');
   const submitBtn = document.getElementById('create-submit');
 
@@ -230,8 +279,34 @@ function bindEvents() {
     updateLivePreview();
   });
 
-  colorPicker.addEventListener('input', () => {
-    const hex = normalizeHex(colorPicker.value);
+  const toggleColorPanel = () => {
+    const isHidden = colorSlidersPanel.classList.toggle('hidden');
+    const expanded = String(!isHidden);
+    colorPreviewBtn.setAttribute('aria-expanded', expanded);
+    colorPanelToggle.setAttribute('aria-expanded', expanded);
+    colorPanelToggle.textContent = isHidden ? 'Ajustar' : 'Listo';
+  };
+
+  colorPreviewBtn.addEventListener('click', toggleColorPanel);
+  colorPanelToggle.addEventListener('click', toggleColorPanel);
+
+  hueSlider.addEventListener('input', () => {
+    state.colorHsl.h = Number(hueSlider.value);
+    if (state.colorHsl.s < 25) state.colorHsl.s = 72;
+    if (state.colorHsl.l > 94 || state.colorHsl.l < 12) {
+      state.colorHsl.l = 56;
+      brightSlider.value = '56';
+    }
+    const hex = hslToHex(state.colorHsl.h, state.colorHsl.s, state.colorHsl.l);
+    state.color_hex = hex;
+    colorHexInput.value = hex;
+    updateBrightnessTrack();
+    updateLivePreview();
+  });
+
+  brightSlider.addEventListener('input', () => {
+    state.colorHsl.l = Number(brightSlider.value);
+    const hex = hslToHex(state.colorHsl.h, state.colorHsl.s, state.colorHsl.l);
     state.color_hex = hex;
     colorHexInput.value = hex;
     updateLivePreview();
@@ -243,17 +318,13 @@ function bindEvents() {
       val = `#${val}`;
     }
     if (isValidHex(val)) {
-      state.color_hex = val;
-      colorPicker.value = val;
+      syncColorControlsFromHex(val, { updateHexInput: false });
       updateLivePreview();
     }
   });
 
   colorHexInput.addEventListener('blur', () => {
-    const norm = normalizeHex(colorHexInput.value, state.color_hex);
-    state.color_hex = norm;
-    colorHexInput.value = norm;
-    colorPicker.value = norm;
+    syncColorControlsFromHex(colorHexInput.value);
     updateLivePreview();
   });
 
@@ -342,12 +413,12 @@ function bindEvents() {
     state.logo_data = '';
     state.logo_forma = 'circulo';
     state.color_hex = '#FFFFFF';
+    state.colorHsl = { h: 200, s: 72, l: 100 };
     state.buzon_id = DEFAULT_BUZON_ID;
     logoBtnText.textContent = 'Subir logo (se comprime solo)';
     logoClearBtn.classList.add('hidden');
     logoStatus.textContent = 'Si no subes logo, la plaquita mostrará tus iniciales automáticamente.';
-    document.getElementById('color-picker').value = '#FFFFFF';
-    document.getElementById('color-hex').value = '#FFFFFF';
+    syncColorControlsFromHex('#FFFFFF');
     updateCounter(duenoInput, duenoCounter, 30);
     updateCounter(bizInput, bizCounter, 40);
     renderShapes();
@@ -361,6 +432,7 @@ function init() {
   renderShapes();
   renderSwatches();
   renderMailboxes();
+  syncColorControlsFromHex(state.color_hex);
   updateLivePreview();
   bindEvents();
 }

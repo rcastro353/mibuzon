@@ -30,6 +30,80 @@ export function rgbToHex({ r, g, b }) {
   );
 }
 
+export function hexToHsl(hex) {
+  const { r: r255, g: g255, b: b255 } = hexToRgb(hex);
+  const r = r255 / 255;
+  const g = g255 / 255;
+  const b = b255 / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const delta = max - min;
+  const l = (max + min) / 2;
+
+  let h = 0;
+  let s = 0;
+  if (delta !== 0) {
+    s = l > 0.5 ? delta / (2 - max - min) : delta / (max + min);
+    switch (max) {
+      case r:
+        h = (g - b) / delta + (g < b ? 6 : 0);
+        break;
+      case g:
+        h = (b - r) / delta + 2;
+        break;
+      default:
+        h = (r - g) / delta + 4;
+        break;
+    }
+    h /= 6;
+  }
+
+  return {
+    h: Math.round(h * 360),
+    s: Math.round(s * 100),
+    l: Math.round(l * 100),
+  };
+}
+
+export function hslToHex(h, s, l) {
+  const hn = (((Number(h) || 0) % 360) + 360) % 360;
+  const sn = Math.max(0, Math.min(100, Number(s) || 0)) / 100;
+  const ln = Math.max(0, Math.min(100, Number(l) || 0)) / 100;
+
+  const c = (1 - Math.abs(2 * ln - 1)) * sn;
+  const x = c * (1 - Math.abs(((hn / 60) % 2) - 1));
+  const m = ln - c / 2;
+
+  let r1 = 0;
+  let g1 = 0;
+  let b1 = 0;
+  if (hn < 60) {
+    r1 = c;
+    g1 = x;
+  } else if (hn < 120) {
+    r1 = x;
+    g1 = c;
+  } else if (hn < 180) {
+    g1 = c;
+    b1 = x;
+  } else if (hn < 240) {
+    g1 = x;
+    b1 = c;
+  } else if (hn < 300) {
+    r1 = x;
+    b1 = c;
+  } else {
+    r1 = c;
+    b1 = x;
+  }
+
+  return rgbToHex({
+    r: (r1 + m) * 255,
+    g: (g1 + m) * 255,
+    b: (b1 + m) * 255,
+  });
+}
+
 /**
  * Interpolación RGB pura (sin depender de color-mix()):
  * ~18% color de marca + ~82% crema cálido (#FAF8F5).

@@ -76,10 +76,16 @@
 
         <div class="field">
           <label for="color-hex">Tu color de marca</label>
+          <div id="swatch-row" class="swatch-row" aria-label="Colores sugeridos"></div>
           <div class="color-row">
-            <div class="color-picker-wrap">
-              <input id="color-picker" type="color" value="#FFFFFF" aria-label="Selector visual de color">
-            </div>
+            <button
+              id="color-preview-btn"
+              type="button"
+              class="color-preview-btn"
+              aria-expanded="true"
+              aria-controls="color-sliders-panel"
+              aria-label="Mostrar u ocultar controles de color"
+            ></button>
             <input
               id="color-hex"
               type="text"
@@ -90,8 +96,20 @@
               placeholder="#FFFFFF"
               aria-label="Código hexadecimal de color"
             >
+            <button id="color-panel-toggle" type="button" class="color-done-btn" aria-expanded="true" aria-controls="color-sliders-panel">
+              Listo
+            </button>
           </div>
-          <div id="swatch-row" class="swatch-row" aria-label="Colores sugeridos"></div>
+          <div id="color-sliders-panel" class="color-sliders-panel">
+            <div class="color-slider-row">
+              <label for="hue-slider" class="color-slider-label">Tono</label>
+              <input id="hue-slider" type="range" min="0" max="360" value="200" class="color-slider color-slider-hue" aria-label="Tono">
+            </div>
+            <div class="color-slider-row">
+              <label for="brightness-slider" class="color-slider-label">Brillo</label>
+              <input id="brightness-slider" type="range" min="8" max="100" value="100" class="color-slider color-slider-brightness" aria-label="Brillo">
+            </div>
+          </div>
         </div>
 
         <!-- VISTA PREVIA EN VIVO (arriba del selector de buzón) -->

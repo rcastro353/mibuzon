@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {
   computeBrandTheme,
   computePastelBackground,
+  hexToHsl,
+  hslToHex,
 } from '../public/js/shared/color.js';
 import { generatePrivateKey, sha256Hex } from '../src/lib/crypto.js';
 import { purgeIfDue } from '../src/lib/purge.js';
@@ -176,6 +178,11 @@ test('contraste automático para #FFFFFF vs color oscuro y mezcla pastel RGB', (
   assert.equal(darkTheme.isLightBrand, false);
   assert.equal(darkTheme.accent, '#1D3557');
   assert.equal(darkTheme.accentText, '#FFFFFF');
+
+  const hsl = hexToHsl('#14B8A6');
+  assert.ok(hsl.h >= 170 && hsl.h <= 176);
+  assert.equal(hslToHex(hsl.h, hsl.s, hsl.l), '#14B8A6');
+  assert.equal(hslToHex(0, 0, 100), '#FFFFFF');
 });
 
 test('clave privada criptográfica de 16 caracteres URL-safe y hash SHA-256', async () => {
