@@ -1,0 +1,6 @@
+node_modules/
+.wrangler/
+.dev.vars
+moderation-batches/
+*.local.json
+.DS_Store

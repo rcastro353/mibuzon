@@ -1,0 +1,348 @@
+/* Miniaturas 3x2 de los 6 buzones */
+.buzon-thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 6px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-soft);
+  background: #faf8f5;
+  cursor: pointer;
+  transition: transform 120ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.buzon-thumb.is-active {
+  border-color: var(--brand-accent);
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--brand-accent), 0 4px 12px rgba(42, 36, 32, 0.08);
+}
+
+.buzon-thumb img {
+  width: 100%;
+  max-width: 72px;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+  display: block;
+}
+
+.buzon-thumb span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.2;
+}
+
+.buzon-thumb.is-active span {
+  color: var(--text-main);
+}
+
+/* Escenario grande 2.5D con fondo pastel */
+.mailbox-stage {
+  position: relative;
+  border-radius: var(--radius-lg);
+  padding: 20px 16px 14px;
+  background: var(--brand-pastel);
+  border: 1px solid rgba(42, 36, 32, 0.09);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: background-color 220ms ease;
+}
+
+.mailbox-stage-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--text-main);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.mailbox-figure {
+  position: relative;
+  width: min(260px, 74vw);
+  aspect-ratio: 4 / 5;
+  margin: 0 auto;
+  animation: mailboxFloat 4.6s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.mailbox-figure img.mailbox-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 12px 18px rgba(42, 36, 32, 0.18));
+  transition: filter 200ms ease;
+}
+
+.mailbox-stage.is-light-brand .mailbox-figure img.mailbox-img {
+  filter: drop-shadow(0 14px 22px rgba(42, 36, 32, 0.34));
+}
+
+@keyframes mailboxFloat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(0.7deg);
+  }
+}
+
+/* Plaquita montada en el poste centrado al 50% horizontal */
+.mailbox-plaque {
+  position: absolute;
+  left: 50%;
+  top: 68%;
+  transform: translate(-50%, -50%);
+  background: #ffffff;
+  border: 2.5px solid var(--brand-accent);
+  box-shadow: 0 6px 16px rgba(42, 36, 32, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 6px;
+  transition: border-radius 180ms ease, width 180ms ease, height 180ms ease, border-color 180ms ease;
+}
+
+.mailbox-plaque.shape-circulo {
+  width: 70px;
+  height: 70px;
+  border-radius: 999px;
+}
+
+.mailbox-plaque.shape-cuadro {
+  width: 68px;
+  height: 68px;
+  border-radius: 14px;
+}
+
+.mailbox-plaque.shape-rectangulo {
+  width: 108px;
+  height: 54px;
+  border-radius: 12px;
+}
+
+.mailbox-plaque img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.mailbox-plaque-initials {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--brand-accent);
+  line-height: 1;
+  user-select: none;
+}
+
+.mailbox-plaque.shape-rectangulo .mailbox-plaque-initials {
+  font-size: 20px;
+}
+
+.mailbox-caption {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+  text-align: center;
+}
+
+/* Animación breve de sobre deslizándose en la ranura tras enviar */
+.send-animation-box {
+  position: relative;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.send-slot-bar {
+  position: absolute;
+  top: 28px;
+  width: 180px;
+  height: 14px;
+  border-radius: 999px;
+  background: #2a2420;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+  z-index: 3;
+}
+
+.send-envelope {
+  width: 128px;
+  height: 82px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(42, 36, 32, 0.2);
+  background: #fff9ee;
+  box-shadow: 0 8px 18px rgba(42, 36, 32, 0.14);
+  position: relative;
+  z-index: 2;
+  animation: slideIntoSlot 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.send-envelope::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(155deg, transparent 48%, rgba(42, 36, 32, 0.08) 49%, transparent 51%),
+    linear-gradient(205deg, transparent 48%, rgba(42, 36, 32, 0.08) 49%, transparent 51%);
+}
+
+@keyframes slideIntoSlot {
+  0% {
+    transform: translateY(42px) scale(1);
+    opacity: 0;
+  }
+  25% {
+    transform: translateY(16px) scale(1);
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(-28px) scale(0.92);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-64px) scale(0.8);
+    opacity: 0;
+  }
+}
+
+/* Vista interior del buzón (sobres apilados antes del 31 dic) */
+.mailbox-interior {
+  position: relative;
+  border-radius: var(--radius-lg);
+  padding: 20px 16px 24px;
+  min-height: 220px;
+  background: linear-gradient(180deg, #322a24 0%, #4b3e34 100%);
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 12px 26px rgba(0, 0, 0, 0.38);
+  overflow: hidden;
+}
+
+.mailbox-interior-empty {
+  color: rgba(255, 255, 255, 0.78);
+  text-align: center;
+  padding: 46px 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.envelope-pile {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.pile-envelope {
+  position: relative;
+  width: 78px;
+  height: 52px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.28);
+  transform: rotate(var(--rot, 0deg));
+  transition: transform 200ms ease;
+}
+
+.pile-envelope::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.24);
+  clip-path: polygon(0 0, 50% 100%, 100% 0);
+}
+
+.pile-envelope::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 24px;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  background: var(--seal-color, #c84b31);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.pile-envelope.is-new {
+  animation: envelopeDrop 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes envelopeDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-48px) rotate(calc(var(--rot, 0deg) + 8deg)) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(var(--rot, 0deg)) scale(1);
+  }
+}
+
+.pile-badge {
+  display: inline-block;
+  margin: 14px auto 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+/* Colores de sobres según carta_id */
+.env-carta-1 {
+  background: #fbf4e4;
+  --seal-color: #b45309;
+}
+.env-carta-2 {
+  background: #f5f9ff;
+  --seal-color: #b91c1c;
+}
+.env-carta-3 {
+  background: #d9b892;
+  --seal-color: #6b4423;
+}
+.env-carta-4 {
+  background: #1f2438;
+  border-color: rgba(232, 195, 108, 0.5);
+  --seal-color: #e8c36c;
+}
+.env-carta-5 {
+  background: #fce7f3;
+  --seal-color: #be185d;
+}
+.env-carta-6 {
+  background: #f7f8fa;
+  --seal-color: #334155;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mailbox-figure,
+  .send-envelope,
+  .pile-envelope.is-new {
+    animation: none;
+  }
+}

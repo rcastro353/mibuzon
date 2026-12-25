@@ -1,0 +1,371 @@
+/* 6 diseños de cartas CSS puro con paletas cerradas de alto contraste */
+
+.carta-thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 6px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-soft);
+  background: #fff;
+  cursor: pointer;
+  min-height: 76px;
+}
+
+.carta-thumb.is-active {
+  border-color: var(--brand-accent);
+  box-shadow: 0 0 0 1px var(--brand-accent), 0 4px 12px rgba(42, 36, 32, 0.08);
+}
+
+.carta-swatch {
+  width: 48px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.carta-thumb span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.15;
+}
+
+.carta-thumb.is-active span {
+  color: var(--text-main);
+}
+
+/* Superficie de carta */
+.letter-card {
+  position: relative;
+  border-radius: 18px;
+  padding: 26px 22px 22px;
+  min-height: 196px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.letter-tag {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.letter-body {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.52;
+  white-space: pre-wrap;
+}
+
+.letter-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid currentColor;
+  border-top-color: rgba(128, 128, 128, 0.25);
+}
+
+.letter-author {
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+/* 1. Papel crema editorial */
+.carta-1,
+.carta-swatch.carta-1 {
+  background: #fdf6e9;
+  color: #36291d;
+  border: 1px solid #e6d5b8;
+  box-shadow: 0 12px 28px rgba(74, 52, 28, 0.1);
+}
+.carta-1 .letter-body {
+  font-family: var(--font-serif);
+}
+.carta-1 .letter-tag,
+.carta-1 .letter-author {
+  color: #7c5632;
+}
+
+/* 2. Postal aérea clásica */
+.carta-2,
+.carta-swatch.carta-2 {
+  background: #ffffff;
+  color: #1f2937;
+  border: 6px solid #fff;
+  box-shadow: 0 12px 28px rgba(31, 41, 55, 0.12), inset 0 0 0 1px #d1d5db;
+  background-image: repeating-linear-gradient(
+      135deg,
+      #b91c1c 0px,
+      #b91c1c 10px,
+      #ffffff 10px,
+      #ffffff 18px,
+      #1d4ed8 18px,
+      #1d4ed8 28px,
+      #ffffff 28px,
+      #ffffff 36px
+    ),
+    linear-gradient(#ffffff, #ffffff);
+  background-size: 100% 6px, 100% 100%;
+  background-repeat: no-repeat;
+  background-position: top center, center;
+}
+.carta-2 .letter-tag,
+.carta-2 .letter-author {
+  color: #1e3a8a;
+}
+
+/* 3. Papel kraft cálido */
+.carta-3,
+.carta-swatch.carta-3 {
+  background: #e5cfb1;
+  background-image: radial-gradient(rgba(92, 61, 34, 0.08) 1px, transparent 0);
+  background-size: 14px 14px;
+  color: #2f2014;
+  border: 1px solid #c9ac87;
+  box-shadow: 0 12px 26px rgba(68, 44, 22, 0.14);
+}
+.carta-3 .letter-tag,
+.carta-3 .letter-author {
+  color: #5d3b1e;
+}
+
+/* 4. Noche festiva oscura con dorado */
+.carta-4,
+.carta-swatch.carta-4 {
+  background: linear-gradient(155deg, #1b2136 0%, #111524 100%);
+  color: #f8f3e6;
+  border: 1.5px solid #d4af5f;
+  box-shadow: 0 14px 32px rgba(10, 14, 26, 0.34);
+}
+.carta-4 .letter-tag,
+.carta-4 .letter-author {
+  color: #ebd089;
+}
+.carta-4 .letter-footer {
+  border-top-color: rgba(212, 175, 95, 0.35);
+}
+
+/* 5. Tarjeta pastel moderna */
+.carta-5,
+.carta-swatch.carta-5 {
+  background: linear-gradient(145deg, #fff1f5 0%, #f5efff 100%);
+  color: #362246;
+  border: 1.5px solid #e7d4f2;
+  box-shadow: 0 12px 28px rgba(76, 42, 108, 0.1);
+}
+.carta-5 .letter-tag,
+.carta-5 .letter-author {
+  color: #831843;
+}
+
+/* 6. Cuaderno / libreta minimalista */
+.carta-6,
+.carta-swatch.carta-6 {
+  background-color: #fbfcfd;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 27px,
+    rgba(100, 116, 139, 0.18) 28px
+  );
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 10px 24px rgba(30, 41, 59, 0.08);
+}
+.carta-6::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 16px;
+  width: 1.5px;
+  background: rgba(220, 38, 38, 0.25);
+}
+.carta-6 .letter-tag,
+.carta-6 .letter-body,
+.carta-6 .letter-footer {
+  padding-left: 10px;
+}
+.carta-6 .letter-tag,
+.carta-6 .letter-author {
+  color: #475569;
+}
+
+/* Lista de cartas desbloqueadas para el dueño */
+.unlocked-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.unlocked-item {
+  width: 100%;
+  text-align: left;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.unlocked-item .letter-card {
+  min-height: 128px;
+  padding: 18px 18px 14px;
+  gap: 12px;
+}
+
+.unlocked-item .letter-body {
+  font-size: 15px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Modal de Historia / Captura 9:16 */
+.story-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--brand-pastel);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  overflow-y: auto;
+}
+
+.story-frame {
+  position: relative;
+  width: min(100%, 400px);
+  aspect-ratio: 9 / 16;
+  max-height: calc(100vh - 28px);
+  border-radius: 26px;
+  padding: 28px 22px 24px;
+  background: var(--brand-pastel);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 20px 60px rgba(42, 36, 32, 0.16);
+}
+
+.story-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.story-logo-chip {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--brand-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 4px;
+  flex-shrink: 0;
+}
+
+.story-logo-chip.shape-cuadro {
+  border-radius: 10px;
+}
+
+.story-logo-chip.shape-rectangulo {
+  width: 58px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.story-logo-chip img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.story-logo-chip span {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--brand-accent);
+}
+
+.story-biz-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-main);
+  letter-spacing: -0.01em;
+}
+
+.story-card-wrap {
+  margin: auto 0;
+  width: 100%;
+}
+
+.story-card-wrap .letter-card {
+  min-height: 280px;
+  padding: 30px 24px 24px;
+}
+
+.story-card-wrap .letter-body {
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+.story-foot {
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(42, 36, 32, 0.56);
+}
+
+.story-controls {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: min(calc(100vw - 28px), 400px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--border-soft);
+  border-radius: 18px;
+  padding: 10px;
+  box-shadow: 0 12px 30px rgba(42, 36, 32, 0.18);
+  z-index: 105;
+}
+
+.story-controls .btn {
+  flex: 1 1 46%;
+  min-height: 40px;
+  font-size: 13px;
+  padding: 8px 10px;
+}
+
+.story-controls .btn-hide-msg {
+  flex: 1 1 100%;
+}
+
+/* Modo limpio: oculta controles para tomar captura impecable */
+.story-modal.clean-mode .story-controls {
+  opacity: 0;
+  pointer-events: none;
+}
+.story-modal.clean-mode .story-frame {
+  box-shadow: none;
+}

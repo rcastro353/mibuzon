@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mi Buzón · Cartas de fin de año para tu emprendimiento</title>
+  <meta name="description" content="Crea tu buzón 2.5D gratis y recibe cartas de fin de año de tus clientes. Sin cuentas ni contraseñas. Ábrelas el 31 de diciembre.">
+  <meta property="og:title" content="Mi Buzón · Cartas de fin de año 2026">
+  <meta property="og:description" content="Crea el buzón de tu emprendimiento en 1 minuto y recibe mensajes bonitos de tus clientes.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#FAF8F5">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/mailbox.css">
+</head>
+<body class="page-pastel">
+  <main class="container">
+    <header class="brand-header">
+      <p class="eyebrow">Cierre de año · 2026</p>
+      <h1 class="title-xl">Crea el buzón de tu emprendimiento</h1>
+      <p class="muted">Recibe cartas de fin de año de tus clientes. Sin cuentas, sin contraseñas y gratis. Ábrelas el 31 de diciembre.</p>
+    </header>
+
+    <!-- PANTALLA 1: FORMULARIO DE CREACIÓN -->
+    <section id="create-view" class="card-surface stack-md" aria-label="Crear buzón">
+      <form id="create-form" class="stack-md" novalidate>
+        <div class="field">
+          <div class="field-label-row">
+            <label for="dueno-nombre">Tu nombre</label>
+            <span id="dueno-counter" class="char-counter">0/30</span>
+          </div>
+          <input
+            id="dueno-nombre"
+            name="dueno_nombre"
+            type="text"
+            maxlength="30"
+            required
+            autocomplete="given-name"
+            placeholder="Ej. Valeria"
+          >
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label for="nombre-negocio">Nombre de tu emprendimiento</label>
+            <span id="negocio-counter" class="char-counter">0/40</span>
+          </div>
+          <input
+            id="nombre-negocio"
+            name="nombre_negocio"
+            type="text"
+            maxlength="40"
+            required
+            autocomplete="organization"
+            placeholder="Ej. Café La Esquina"
+          >
+        </div>
+
+        <div class="field">
+          <label for="logo-input">Tu logo (opcional)</label>
+          <div class="logo-upload-row">
+            <label class="file-btn" for="logo-input">
+              <span id="logo-btn-text">Subir logo (se comprime solo)</span>
+              <input id="logo-input" type="file" accept="image/png,image/jpeg,image/webp">
+            </label>
+            <button id="logo-clear-btn" type="button" class="btn btn-secondary btn-sm hidden" style="width:auto;">
+              Quitar
+            </button>
+          </div>
+          <p id="logo-status" class="small muted">Si no subes logo, la plaquita mostrará tus iniciales automáticamente.</p>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Forma de la plaquita en el poste</span>
+          <div id="shape-selector" class="shape-grid" role="radiogroup" aria-label="Forma de la plaquita"></div>
+        </div>
+
+        <div class="field">
+          <label for="color-hex">Tu color de marca</label>
+          <div class="color-row">
+            <div class="color-picker-wrap">
+              <input id="color-picker" type="color" value="#FFFFFF" aria-label="Selector visual de color">
+            </div>
+            <input
+              id="color-hex"
+              type="text"
+              value="#FFFFFF"
+              maxlength="7"
+              spellcheck="false"
+              autocapitalize="characters"
+              placeholder="#FFFFFF"
+              aria-label="Código hexadecimal de color"
+            >
+          </div>
+          <div id="swatch-row" class="swatch-row" aria-label="Colores sugeridos"></div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Elige tu buzón</span>
+          <div id="buzon-grid" class="grid-3x2" role="radiogroup" aria-label="Estilos de buzón"></div>
+        </div>
+
+        <!-- VISTA PREVIA EN VIVO -->
+        <div class="field">
+          <span class="field-label">Vista previa en vivo</span>
+          <div id="preview-stage" class="mailbox-stage is-light-brand">
+            <span class="mailbox-stage-badge">Así se verá</span>
+            <div class="mailbox-figure">
+              <img id="preview-mailbox-img" class="mailbox-img" src="/assets/buzones/buzon-1.webp" alt="Vista previa del buzón">
+              <div id="preview-plaque" class="mailbox-plaque shape-circulo">
+                <span id="preview-plaque-initials" class="mailbox-plaque-initials">MB</span>
+                <img id="preview-plaque-img" class="hidden" alt="Logo del negocio">
+              </div>
+            </div>
+            <p id="preview-business-name" class="mailbox-caption">Tu emprendimiento</p>
+          </div>
+        </div>
+
+        <div id="create-turnstile" class="turnstile-slot"></div>
+        <div id="create-error" class="alert alert-error hidden" role="alert"></div>
+
+        <button id="create-submit" type="submit" class="btn btn-primary">
+          Crea mi buzón
+        </button>
+        <p class="disclaimer-note">Los buzones se borran automáticamente el 31 de enero de 2027 para cuidar tu privacidad.</p>
+      </form>
+    </section>
+
+    <!-- PANTALLA 2: ENTREGA DE LINKS -->
+    <section id="delivery-view" class="stack-md hidden" aria-label="Tus enlaces listos">
+      <div class="card-surface stack-md">
+        <div style="text-align:center;">
+          <p class="eyebrow">¡Listo!</p>
+          <h2 id="delivery-title" class="title-lg">Tu buzón ya está activo</h2>
+          <p class="muted">Guarda bien estos dos enlaces antes de cerrar esta página.</p>
+        </div>
+
+        <!-- Link público -->
+        <div class="stack-sm" style="padding-top:8px; border-top:1px solid var(--border-soft);">
+          <span class="badge-public">Link público · Compártelo en redes</span>
+          <div id="public-link-text" class="link-box"></div>
+          <div class="stack-sm">
+            <button id="copy-public-btn" type="button" class="btn btn-primary btn-sm">Copiar al portapapeles</button>
+            <button id="share-public-btn" type="button" class="btn btn-secondary btn-sm">Compartir en WhatsApp</button>
+            <button id="copy-story-caption-btn" type="button" class="btn btn-outline btn-sm">Copiar texto para Historia / Estado</button>
+          </div>
+        </div>
+
+        <!-- Link privado -->
+        <div class="stack-sm" style="padding-top:14px; border-top:1px solid var(--border-soft);">
+          <span class="badge-private">Link privado · NO LO COMPARTAS</span>
+          <div class="alert alert-warning">
+            <strong>Guarda este enlace ahora.</strong> Como no pedimos correo ni contraseña, no podremos recuperarlo si lo pierdes.
+          </div>
+          <div id="private-link-text" class="link-box"></div>
+          <div class="stack-sm">
+            <button id="copy-private-btn" type="button" class="btn btn-primary btn-sm">Copiar link privado</button>
+            <a id="save-private-wa-link" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer">
+              Guardarme el link en mi WhatsApp
+            </a>
+            <a id="open-private-btn" class="btn btn-outline btn-sm">
+              Ver mi buzón ahora
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <button id="create-another-btn" type="button" class="btn btn-ghost">Crear otro buzón</button>
+    </section>
+  </main>
+
+  <script type="module" src="/js/create.js"></script>
+</body>
+</html>

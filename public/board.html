@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- OG_META -->
+  <meta name="theme-color" content="#FAF8F5">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/mailbox.css">
+  <link rel="stylesheet" href="/css/cards.css">
+</head>
+<body class="page-pastel">
+  <main class="container">
+    <!-- Estado de carga -->
+    <section id="loading-view" class="card-surface" style="text-align:center; padding:40px 20px;">
+      <div class="spinner"></div>
+      <p class="muted">Cargando buzón...</p>
+    </section>
+
+    <!-- Estado de error (403 / 404) -->
+    <section id="error-view" class="card-surface stack-md hidden" style="text-align:center;">
+      <p class="eyebrow">Mi Buzón</p>
+      <h1 id="error-title" class="title-lg">No pudimos abrir este buzón</h1>
+      <p id="error-desc" class="muted"></p>
+      <a class="btn btn-primary" href="/">Crear mi buzón gratis</a>
+    </section>
+
+    <!-- VISTA PÚBLICA PARA CLIENTES (/{slug}) -->
+    <section id="public-view" class="stack-md hidden">
+      <div id="public-stage" class="mailbox-stage">
+        <div class="mailbox-figure">
+          <img id="public-mailbox-img" class="mailbox-img" alt="Buzón del emprendimiento">
+          <div id="public-plaque" class="mailbox-plaque shape-circulo">
+            <span id="public-plaque-initials" class="mailbox-plaque-initials"></span>
+            <img id="public-plaque-img" class="hidden" alt="Logo del negocio">
+          </div>
+        </div>
+        <h1 id="public-business-name" class="title-lg" style="margin:6px 0 4px; text-align:center;"></h1>
+        <p class="muted" style="text-align:center;">Gracias por un bonito mensaje de fin de año</p>
+      </div>
+
+      <!-- Aviso si ya cerró la recepción -->
+      <div id="closed-banner" class="card-surface stack-sm hidden" style="text-align:center;">
+        <p class="eyebrow">Recepción cerrada</p>
+        <h2 class="title-md">Este buzón cerró para preparar la apertura del 31 de diciembre</h2>
+        <p class="muted">Gracias por todo el cariño durante el 2026.</p>
+      </div>
+
+      <!-- Formulario de carta -->
+      <form id="message-form" class="card-surface stack-md" novalidate>
+        <div class="field">
+          <div class="field-label-row">
+            <label for="msg-autor">Tu nombre</label>
+            <span id="autor-counter" class="char-counter">0/30</span>
+          </div>
+          <input
+            id="msg-autor"
+            name="autor"
+            type="text"
+            maxlength="30"
+            required
+            placeholder="Ej. María José"
+          >
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label for="msg-texto">Tu mensaje</label>
+            <span id="texto-counter" class="char-counter">0/350</span>
+          </div>
+          <textarea
+            id="msg-texto"
+            name="texto"
+            maxlength="350"
+            required
+            placeholder="Escribe algo bonito para despedir el 2026..."
+          ></textarea>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Elige el diseño de tu carta</span>
+          <div id="carta-grid" class="grid-3x2" role="radiogroup" aria-label="Diseños de carta"></div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Así se verá tu carta</span>
+          <article id="live-letter-card" class="letter-card carta-1">
+            <div id="live-letter-tag" class="letter-tag">Carta de fin de año</div>
+            <p id="live-letter-body" class="letter-body">Tu mensaje aparecerá aquí mientras escribes...</p>
+            <div class="letter-footer">
+              <span id="live-letter-author" class="letter-author">Con cariño, Tu nombre</span>
+            </div>
+          </article>
+        </div>
+
+        <div id="msg-turnstile" class="turnstile-slot"></div>
+        <div id="msg-error" class="alert alert-error hidden" role="alert"></div>
+
+        <button id="msg-submit" type="submit" class="btn btn-primary">
+          Enviar mi carta
+        </button>
+        <p class="disclaimer-note">Las cartas pasan por un filtro anti-ofensas antes de abrirse el 31 de diciembre.</p>
+      </form>
+
+      <!-- Pantalla de agradecimiento tras enviar -->
+      <div id="sent-view" class="card-surface stack-md hidden" style="text-align:center;">
+        <div class="send-animation-box" aria-hidden="true">
+          <div class="send-slot-bar"></div>
+          <div class="send-envelope"></div>
+        </div>
+        <h2 class="title-lg">¡Tu carta fue entregada!</h2>
+        <p id="sent-desc" class="muted">Se abrirá el 31 de diciembre. Gracias por dejar un mensaje tan bonito.</p>
+        <button id="send-another-btn" type="button" class="btn btn-secondary btn-sm">Enviar otra carta</button>
+      </div>
+
+      <p class="footer-cta">
+        ¿Tienes un emprendimiento? <a href="/">Crea tu buzón gratis</a>
+      </p>
+    </section>
+
+    <!-- VISTA PRIVADA DEL DUEÑO (/{slug}?k={clave}) -->
+    <section id="private-view" class="stack-md hidden">
+      <div class="card-surface stack-sm" style="text-align:center;">
+        <span class="badge-private" style="align-self:center;">Vista privada · No compartas este link</span>
+        <h1 id="private-greeting" class="title-lg" style="margin-top:4px;"></h1>
+        <p id="private-subtitle" class="muted"></p>
+      </div>
+
+      <!-- ANTES DEL DESBLOQUEO -->
+      <div id="locked-panel" class="stack-md hidden">
+        <div class="countdown-grid" aria-label="Tiempo restante para abrir las cartas">
+          <div class="countdown-cell"><span id="cd-days" class="countdown-num">00</span><span class="countdown-label">Días</span></div>
+          <div class="countdown-cell"><span id="cd-hours" class="countdown-num">00</span><span class="countdown-label">Horas</span></div>
+          <div class="countdown-cell"><span id="cd-mins" class="countdown-num">00</span><span class="countdown-label">Min</span></div>
+          <div class="countdown-cell"><span id="cd-secs" class="countdown-num">00</span><span class="countdown-label">Seg</span></div>
+        </div>
+
+        <div class="mailbox-interior">
+          <div id="envelope-pile" class="envelope-pile"></div>
+          <div style="text-align:center;">
+            <span id="pile-total-badge" class="pile-badge hidden"></span>
+          </div>
+        </div>
+
+        <div class="card-surface stack-sm">
+          <p class="small muted" style="text-align:center;">Sigue compartiendo tu link público para recibir más cartas antes del cierre.</p>
+          <button id="owner-copy-public-btn" type="button" class="btn btn-primary btn-sm">Copiar link público</button>
+          <button id="owner-share-public-btn" type="button" class="btn btn-secondary btn-sm">Compartir en WhatsApp</button>
+        </div>
+      </div>
+
+      <!-- DESDE EL DESBLOQUEO -->
+      <div id="unlocked-panel" class="stack-md hidden">
+        <div class="card-surface stack-sm" style="text-align:center;">
+          <p class="eyebrow">¡Feliz cierre de año!</p>
+          <h2 id="unlocked-count-title" class="title-md"></h2>
+          <p class="muted">Toca cualquier carta para abrirla en formato vertical 9:16 lista para captura de pantalla.</p>
+        </div>
+        <div id="unlocked-list" class="unlocked-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL HISTORIA / CAPTURA 9:16 -->
+  <div id="story-modal" class="story-modal hidden" role="dialog" aria-modal="true" aria-label="Carta en formato historia 9:16">
+    <div id="story-frame" class="story-frame">
+      <div class="story-top">
+        <div id="story-logo-chip" class="story-logo-chip">
+          <span id="story-logo-initials"></span>
+          <img id="story-logo-img" class="hidden" alt="Logo">
+        </div>
+        <span id="story-biz-name" class="story-biz-name"></span>
+      </div>
+
+      <div class="story-card-wrap">
+        <article id="story-letter-card" class="letter-card carta-1">
+          <div id="story-letter-tag" class="letter-tag"></div>
+          <p id="story-letter-body" class="letter-body"></p>
+          <div class="letter-footer">
+            <span id="story-letter-author" class="letter-author"></span>
+          </div>
+        </article>
+      </div>
+
+      <div class="story-foot">Cartas de fin de año · 2026</div>
+    </div>
+
+    <div id="story-controls" class="story-controls">
+      <button id="story-clean-btn" type="button" class="btn btn-primary btn-sm">Modo limpio</button>
+      <button id="story-close-btn" type="button" class="btn btn-secondary btn-sm">Cerrar</button>
+      <button id="story-hide-msg-btn" type="button" class="btn btn-danger-ghost btn-sm btn-hide-msg">Ocultar esta carta</button>
+    </div>
+  </div>
+
+  <script type="module" src="/js/board.js"></script>
+</body>
+</html>
