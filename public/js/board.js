@@ -13,8 +13,6 @@ import {
   setText,
   shareWhatsAppOrNative,
   showToast,
-  storageGet,
-  storageSet,
 } from './shared/dom.js';
 
 const MAX_VISIBLE_ENVELOPES = 18;
@@ -318,16 +316,14 @@ function renderMailboxPile(sobres, clientTotal, unlocked) {
   clearNode(pile);
 
   const totalWithFocuz = clientTotal + 1;
-  const seenKey = `mibuzon_seen_${state.slug}`;
-  const prevSeen = Number.parseInt(storageGet(seenKey, '0'), 10) || 0;
-  const newCount = Math.max(0, clientTotal - prevSeen);
 
   // Siempre mostrar primero el sobre especial de Focuz (turquesa #14B8A6 + dorado)
   const focuzEnv = el('div', {
-    className: 'pile-envelope env-focuz',
+    className: 'pile-envelope env-focuz is-dropping',
     'aria-label': 'Carta especial de Focuz',
   });
   focuzEnv.style.setProperty('--rot', `${deterministicRotation(0, totalWithFocuz)}deg`);
+  focuzEnv.style.animationDelay = '60ms';
   pile.appendChild(focuzEnv);
 
   const maxClientVisible = Math.max(0, MAX_VISIBLE_ENVELOPES - 1);
@@ -336,15 +332,12 @@ function renderMailboxPile(sobres, clientTotal, unlocked) {
 
   visible.forEach((cartaId, idx) => {
     const safeId = Math.min(MAX_CARTA_ID, Math.max(1, Number(cartaId) || 1));
-    const isNew = newCount > 0 && idx >= visible.length - newCount;
     const env = el('div', {
-      className: `pile-envelope env-carta-${safeId}${isNew ? ' is-new' : ''}`,
+      className: `pile-envelope env-carta-${safeId} is-dropping`,
       'aria-label': 'Sobre recibido',
     });
     env.style.setProperty('--rot', `${deterministicRotation(idx + 1, totalWithFocuz)}deg`);
-    if (isNew) {
-      env.style.animationDelay = `${Math.min(idx * 55, 600)}ms`;
-    }
+    env.style.animationDelay = `${Math.min(60 + (idx + 1) * 85, 1100)}ms`;
     pile.appendChild(env);
   });
 
@@ -368,8 +361,6 @@ function renderMailboxPile(sobres, clientTotal, unlocked) {
     interior.removeAttribute('aria-label');
     hint.classList.add('hidden');
   }
-
-  storageSet(seenKey, String(clientTotal));
 }
 
 function updateStoryNavButtons() {
@@ -532,17 +523,21 @@ async function initPrivateView() {
       `Hola ${data.board.dueno_nombre}, así va el buzón de ${data.board.nombre_negocio}`
     );
 
+    const subtitleEl = document.getElementById('private-subtitle');
     const countdownEl = document.getElementById('countdown-grid');
+    const newYearEl = document.getElementById('new-year-banner');
     const shareCardEl = document.getElementById('owner-share-card');
 
     if (!data.unlocked) {
       const clientTotal = Number(data.total || 0);
       const totalWithFocuz = clientTotal + 1;
+      subtitleEl.classList.remove('hidden');
       setText(
         'private-subtitle',
         `Llevas ${totalWithFocuz} ${totalWithFocuz === 1 ? 'carta recibida' : 'cartas recibidas'}. Las cartas se desbloquean el 31 de diciembre.`
       );
       countdownEl.classList.remove('hidden');
+      newYearEl.classList.add('hidden');
       shareCardEl.classList.remove('hidden');
       renderMailboxPile(Array.isArray(data.sobres) ? data.sobres : [], clientTotal, false);
       startCountdown(data.unlockAt, data.serverNow);
@@ -551,11 +546,14 @@ async function initPrivateView() {
       const clientMsgs = Array.isArray(data.messages) ? data.messages : [];
       // Siempre #1 la carta de Focuz, luego las de clientes de la última recibida a la primera (API ya viene DESC)
       state.messages = [buildFocuzCard(data.board), ...clientMsgs];
-      setText(
-        'private-subtitle',
-        '¡Ya puedes abrir tus cartas de fin de año! Toca el buzón para empezar.'
-      );
-      countdownEl.classList.add('hidden');
+      subtitleEl.textContent = '';
+      subtitleEl.classList.add('hidden');
+      countdownEl.classList.remove('hidden');
+      setText('cd-days', '00');
+      setText('cd-hours', '00');
+      setText('cd-mins', '00');
+      setText('cd-secs', '00');
+      newYearEl.classList.remove('hidden');
       shareCardEl.classList.add('hidden');
       renderMailboxPile(
         clientMsgs.map((m) => m.carta_id),

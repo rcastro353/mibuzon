@@ -130,12 +130,17 @@
         <p id="private-subtitle" class="muted"></p>
       </div>
 
-      <!-- Contador regresivo (solo antes del 31 dic) -->
+      <!-- Contador regresivo (en 00 00 00 00 desde el 31 dic) -->
       <div id="countdown-grid" class="countdown-grid hidden" aria-label="Tiempo restante para abrir las cartas">
         <div class="countdown-cell"><span id="cd-days" class="countdown-num">00</span><span class="countdown-label">Días</span></div>
         <div class="countdown-cell"><span id="cd-hours" class="countdown-num">00</span><span class="countdown-label">Horas</span></div>
         <div class="countdown-cell"><span id="cd-mins" class="countdown-num">00</span><span class="countdown-label">Min</span></div>
         <div class="countdown-cell"><span id="cd-secs" class="countdown-num">00</span><span class="countdown-label">Seg</span></div>
+      </div>
+
+      <!-- Mensaje de Año Nuevo (solo desde el 31 dic) -->
+      <div id="new-year-banner" class="new-year-banner hidden" aria-live="polite">
+        <span class="new-year-title">✨ ¡Feliz Año Nuevo! ✨</span>
       </div>
 
       <!-- Interior del buzón (misma vista antes y después del 31 dic) -->
