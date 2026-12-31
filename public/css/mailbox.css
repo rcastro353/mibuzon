@@ -67,6 +67,33 @@
   letter-spacing: 0.02em;
 }
 
+.public-top-cta {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  margin: -6px 0 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(42, 36, 32, 0.11);
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgba(42, 36, 32, 0.05);
+  transition: background-color 140ms ease, transform 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.public-top-cta:hover {
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.public-top-cta:active {
+  transform: scale(0.97);
+}
+
 .mailbox-figure {
   position: relative;
   width: min(260px, 74vw);
