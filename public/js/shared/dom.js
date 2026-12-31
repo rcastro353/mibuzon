@@ -127,6 +127,54 @@ export function storageSet(key, value) {
   }
 }
 
+const SAVED_BOARDS_KEY = 'mibuzon_saved_boards_v1';
+const MAX_SAVED_BOARDS = 5;
+
+function isSafeBoardUrl(url) {
+  return typeof url === 'string' && /^(https?:\/\/|\/)/.test(url.trim());
+}
+
+export function getSavedBoards() {
+  const raw = storageGet(SAVED_BOARDS_KEY, '');
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (item) =>
+          item &&
+          typeof item.slug === 'string' &&
+          item.slug.trim() &&
+          typeof item.nombre === 'string' &&
+          isSafeBoardUrl(item.privateUrl)
+      )
+      .slice(0, MAX_SAVED_BOARDS);
+  } catch {
+    return [];
+  }
+}
+
+export function saveMyBoard({ slug, nombre, privateUrl }) {
+  const cleanSlug = String(slug || '').trim().toLowerCase();
+  const cleanName = String(nombre || cleanSlug).trim();
+  const cleanUrl = String(privateUrl || '').trim();
+  if (!cleanSlug || !isSafeBoardUrl(cleanUrl)) return;
+
+  const existing = getSavedBoards().filter((item) => item.slug !== cleanSlug);
+  const updated = [{ slug: cleanSlug, nombre: cleanName, privateUrl: cleanUrl }, ...existing].slice(
+    0,
+    MAX_SAVED_BOARDS
+  );
+  storageSet(SAVED_BOARDS_KEY, JSON.stringify(updated));
+}
+
+export function removeSavedBoard(slug) {
+  const cleanSlug = String(slug || '').trim().toLowerCase();
+  const updated = getSavedBoards().filter((item) => item.slug !== cleanSlug);
+  storageSet(SAVED_BOARDS_KEY, JSON.stringify(updated));
+}
+
 let turnstileScriptPromise = null;
 function loadTurnstileScript() {
   if (window.turnstile) return Promise.resolve(window.turnstile);

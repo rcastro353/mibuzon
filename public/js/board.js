@@ -10,6 +10,7 @@ import {
   clearNode,
   copyToClipboard,
   el,
+  saveMyBoard,
   setText,
   shareWhatsAppOrNative,
   showToast,
@@ -574,6 +575,12 @@ async function initPrivateView() {
     state.board = data.board;
     state.publicUrl = data.publicUrl || `${window.location.origin}/${state.slug}`;
     state.unlockAt = data.unlockAt;
+
+    saveMyBoard({
+      slug: state.slug,
+      nombre: data.board.nombre_negocio || state.slug,
+      privateUrl: `${window.location.origin}/${encodeURIComponent(state.slug)}?k=${encodeURIComponent(state.privateKey)}`,
+    });
 
     applyBoardVisuals(data.board);
     setText(

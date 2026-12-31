@@ -17,6 +17,9 @@ import {
   clearNode,
   copyToClipboard,
   el,
+  getSavedBoards,
+  removeSavedBoard,
+  saveMyBoard,
   setText,
   shareWhatsAppOrNative,
   showToast,
@@ -204,8 +207,59 @@ function updateCounter(inputEl, counterEl, max) {
   counterEl.classList.toggle('near-limit', len >= max - 4);
 }
 
+function renderSavedBoards() {
+  const card = document.getElementById('saved-boards-card');
+  const titleEl = document.getElementById('saved-boards-title');
+  const listEl = document.getElementById('saved-boards-list');
+  if (!card || !titleEl || !listEl) return;
+
+  const boards = getSavedBoards();
+  if (boards.length === 0) {
+    card.classList.add('hidden');
+    clearNode(listEl);
+    return;
+  }
+
+  titleEl.textContent =
+    boards.length === 1 ? '📬 Tu buzón guardado' : '📬 Tus buzones guardados';
+  clearNode(listEl);
+
+  for (const b of boards) {
+    const row = el('div', { className: 'saved-board-row' }, [
+      el('span', { className: 'saved-board-name', text: b.nombre || b.slug }),
+      el('div', { className: 'saved-board-actions' }, [
+        el('a', {
+          className: 'saved-board-open',
+          href: b.privateUrl,
+          text: 'Abrir',
+        }),
+        el('button', {
+          type: 'button',
+          className: 'saved-board-remove',
+          'aria-label': `Quitar ${b.nombre || b.slug} de este dispositivo`,
+          text: '✕',
+          onClick: () => {
+            removeSavedBoard(b.slug);
+            renderSavedBoards();
+          },
+        }),
+      ]),
+    ]);
+    listEl.appendChild(row);
+  }
+
+  card.classList.remove('hidden');
+}
+
 function showDeliveryView(result) {
   state.created = result;
+  saveMyBoard({
+    slug: result.slug,
+    nombre: result.board?.nombre_negocio || result.slug,
+    privateUrl: result.privateUrl,
+  });
+  const savedCard = document.getElementById('saved-boards-card');
+  if (savedCard) savedCard.classList.add('hidden');
   document.getElementById('create-view').classList.add('hidden');
   document.getElementById('delivery-view').classList.remove('hidden');
 
@@ -423,12 +477,14 @@ function bindEvents() {
     updateCounter(bizInput, bizCounter, 40);
     renderShapes();
     renderMailboxes();
+    renderSavedBoards();
     updateLivePreview();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 }
 
 function init() {
+  renderSavedBoards();
   renderShapes();
   renderSwatches();
   renderMailboxes();
