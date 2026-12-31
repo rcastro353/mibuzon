@@ -186,14 +186,18 @@ function bindPublicForm() {
       form.classList.add('hidden');
       const outerCta = document.getElementById('public-create-cta');
       if (outerCta) outerCta.classList.add('hidden');
-      state.publicSobres.push(state.selectedCartaId);
-      renderPublicEnvelopeFoot(state.publicSobres);
+      const sentCartaId = state.selectedCartaId;
       setText(
         'sent-desc',
         `Tu mensaje para ${state.board.nombre_negocio} quedó guardado en el buzón y se abrirá el 31 de diciembre.`
       );
       document.getElementById('sent-view').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      // Tras deslizarse en la rendija (~950ms), la carta nueva cae del cielo al pie del buzón
+      setTimeout(() => {
+        state.publicSobres.push(sentCartaId);
+        renderPublicEnvelopeFoot(state.publicSobres, { animateOnlyLast: true });
+      }, 950);
     } catch {
       showPublicError('Sin conexión. Revisa tu internet e intenta nuevamente.');
     } finally {
@@ -209,11 +213,12 @@ function deterministicPublicRotation(index, seed) {
   return (frac * 14 - 7).toFixed(1);
 }
 
-function renderPublicEnvelopeFoot(sobres) {
+function renderPublicEnvelopeFoot(sobres, options = {}) {
   const foot = document.getElementById('public-envelope-foot');
   if (!foot) return;
   clearNode(foot);
 
+  const { animateOnlyLast = false } = options;
   const safeList = Array.isArray(sobres) ? sobres : [];
   const maxClientVisible = Math.max(0, MAX_PUBLIC_ENVELOPES - 1);
   const visible = safeList.slice(-maxClientVisible);
@@ -221,21 +226,30 @@ function renderPublicEnvelopeFoot(sobres) {
 
   // Sobre especial de Focuz siempre al frente; tope total de 14 sobres (7 y 7) sin texto contador
   const focuzEnv = el('div', {
-    className: 'mini-envelope env-focuz is-dropping',
+    className: `mini-envelope env-focuz${animateOnlyLast ? '' : ' is-dropping'}`,
     'aria-hidden': 'true',
   });
   focuzEnv.style.setProperty('--rot', `${deterministicPublicRotation(0, totalSeed)}deg`);
-  focuzEnv.style.animationDelay = '50ms';
+  if (!animateOnlyLast) focuzEnv.style.animationDelay = '50ms';
   foot.appendChild(focuzEnv);
 
   visible.forEach((cartaId, idx) => {
     const safeId = Math.min(MAX_CARTA_ID, Math.max(1, Number(cartaId) || 1));
+    const isLast = idx === visible.length - 1;
+    let animClass = '';
+    if (animateOnlyLast) {
+      if (isLast) animClass = ' is-sky-drop';
+    } else {
+      animClass = ' is-dropping';
+    }
     const env = el('div', {
-      className: `mini-envelope env-carta-${safeId} is-dropping`,
+      className: `mini-envelope env-carta-${safeId}${animClass}`,
       'aria-hidden': 'true',
     });
     env.style.setProperty('--rot', `${deterministicPublicRotation(idx + 1, totalSeed)}deg`);
-    env.style.animationDelay = `${Math.min(50 + (idx + 1) * 55, 750)}ms`;
+    if (!animateOnlyLast) {
+      env.style.animationDelay = `${Math.min(50 + (idx + 1) * 55, 750)}ms`;
+    }
     foot.appendChild(env);
   });
 }
