@@ -16,6 +16,7 @@ import {
 } from './shared/dom.js';
 
 const MAX_VISIBLE_ENVELOPES = 18;
+const MAX_PUBLIC_ENVELOPES = 14;
 const SHARE_CAPTION = 'Déjame una cartita en mi buzón, las abriremos el 31 de diciembre';
 
 const state = {
@@ -26,6 +27,7 @@ const state = {
   submissionsCloseAt: null,
   unlockAt: null,
   selectedCartaId: 1,
+  publicSobres: [],
   messages: [],
   activeIndex: -1,
   countdownTimer: null,
@@ -184,6 +186,8 @@ function bindPublicForm() {
       form.classList.add('hidden');
       const outerCta = document.getElementById('public-create-cta');
       if (outerCta) outerCta.classList.add('hidden');
+      state.publicSobres.push(state.selectedCartaId);
+      renderPublicEnvelopeFoot(state.publicSobres);
       setText(
         'sent-desc',
         `Tu mensaje para ${state.board.nombre_negocio} quedó guardado en el buzón y se abrirá el 31 de diciembre.`
@@ -196,6 +200,43 @@ function bindPublicForm() {
       submitBtn.disabled = false;
       submitBtn.textContent = 'Enviar mi carta';
     }
+  });
+}
+
+function deterministicPublicRotation(index, seed) {
+  const x = Math.sin((index + 1) * 12.9898 + seed * 78.233) * 43758.5453;
+  const frac = x - Math.floor(x);
+  return (frac * 14 - 7).toFixed(1);
+}
+
+function renderPublicEnvelopeFoot(sobres) {
+  const foot = document.getElementById('public-envelope-foot');
+  if (!foot) return;
+  clearNode(foot);
+
+  const safeList = Array.isArray(sobres) ? sobres : [];
+  const maxClientVisible = Math.max(0, MAX_PUBLIC_ENVELOPES - 1);
+  const visible = safeList.slice(-maxClientVisible);
+  const totalSeed = visible.length + 1;
+
+  // Sobre especial de Focuz siempre al frente; tope total de 14 sobres (7 y 7) sin texto contador
+  const focuzEnv = el('div', {
+    className: 'mini-envelope env-focuz is-dropping',
+    'aria-hidden': 'true',
+  });
+  focuzEnv.style.setProperty('--rot', `${deterministicPublicRotation(0, totalSeed)}deg`);
+  focuzEnv.style.animationDelay = '50ms';
+  foot.appendChild(focuzEnv);
+
+  visible.forEach((cartaId, idx) => {
+    const safeId = Math.min(MAX_CARTA_ID, Math.max(1, Number(cartaId) || 1));
+    const env = el('div', {
+      className: `mini-envelope env-carta-${safeId} is-dropping`,
+      'aria-hidden': 'true',
+    });
+    env.style.setProperty('--rot', `${deterministicPublicRotation(idx + 1, totalSeed)}deg`);
+    env.style.animationDelay = `${Math.min(50 + (idx + 1) * 55, 750)}ms`;
+    foot.appendChild(env);
   });
 }
 
@@ -214,6 +255,7 @@ async function initPublicView() {
     state.board = data.board;
     state.submissionsCloseAt = data.submissionsCloseAt;
     state.unlockAt = data.unlockAt;
+    state.publicSobres = Array.isArray(data.sobres) ? [...data.sobres] : [];
 
     applyBoardVisuals(data.board);
     const mbConfig = getMailboxConfig(data.board.buzon_id);
@@ -234,6 +276,8 @@ async function initPublicView() {
       pInit.classList.remove('hidden');
       pInit.textContent = getInitials(data.board.nombre_negocio);
     }
+
+    renderPublicEnvelopeFoot(state.publicSobres);
 
     const closeAtMs = Date.parse(state.submissionsCloseAt || '');
     const isClosed = Number.isFinite(closeAtMs) && Date.now() >= closeAtMs;

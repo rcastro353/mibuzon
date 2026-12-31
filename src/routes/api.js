@@ -195,12 +195,13 @@ export async function handleApi(request, env, ctx, nowMs = Date.now()) {
       });
     }
 
-    const countRow = await env.DB.prepare(
-      "SELECT COUNT(*) AS cnt FROM messages WHERE slug = ? AND estado != 'oculto'"
+    const msgRows = await env.DB.prepare(
+      "SELECT carta_id FROM messages WHERE slug = ? AND estado != 'oculto' ORDER BY created_at ASC"
     )
       .bind(slug)
-      .first();
-    const messageCount = Number(countRow?.cnt ?? 0);
+      .all();
+    const sobres = (msgRows.results || []).map((r) => r.carta_id);
+    const messageCount = sobres.length;
 
     const payload = {
       board: formatPublicBoard(row),
@@ -210,6 +211,7 @@ export async function handleApi(request, env, ctx, nowMs = Date.now()) {
       turnstileSiteKey: '',
       devTurnstileBypass: true,
       messageCount,
+      sobres,
       isFull: messageCount >= BOARD_FULL_DISPLAY_LIMIT,
     };
 
@@ -304,8 +306,8 @@ export async function handleApi(request, env, ctx, nowMs = Date.now()) {
       )
       .run();
 
-    // Solo invalidar caché Edge pública si la carta es visible y alcanzó el umbral de "buzón lleno" (27)
-    if (!isFlagged && currentCount + 1 >= BOARD_FULL_DISPLAY_LIMIT) {
+    // Invalidar caché Edge pública mientras los sobres nuevos sean visibles al pie (máx. 14) o al alcanzar el umbral de "buzón lleno" (27)
+    if (!isFlagged && (currentCount < 14 || currentCount + 1 >= BOARD_FULL_DISPLAY_LIMIT)) {
       const cache = getEdgeCache();
       if (cache) {
         const cacheKey = new Request(`${url.origin}/api/boards/${slug}`, { method: 'GET' });

@@ -252,6 +252,15 @@ test('flujo completo: creación, envío, privacidad pre-desbloqueo, OG público 
   assert.equal(msgRes.status, 201);
   const { id: msgId } = await msgRes.json();
 
+  // Confirmar que GET público devuelve sobres (solo carta_id) sin filtrar autor ni texto
+  const pubAfterMsgRaw = await (
+    await handleFetch(new Request(`http://localhost:8787/api/boards/${created.slug}`), env, null, beforeUnlock)
+  ).text();
+  assert.equal(pubAfterMsgRaw.includes(secretAuthor), false);
+  assert.equal(pubAfterMsgRaw.includes(secretText), false);
+  const pubAfterMsg = JSON.parse(pubAfterMsgRaw);
+  assert.deepEqual(pubAfterMsg.sobres, [4]);
+
   // 3. Rechazar clave privada incorrecta con 403
   const badKeyRes = await handleFetch(
     new Request(`http://localhost:8787/api/boards/${created.slug}/private`, {
@@ -597,10 +606,11 @@ test('shadow-hide silencioso: responde 201 al emisor pero oculta ofensas y no co
   assert.equal(unlockedData.total, 0);
   assert.deepEqual(unlockedData.messages, []);
 
-  // No consume el cupo de 27/30 del buzón
+  // No consume el cupo de 27/30 del buzón ni aparece en los sobres públicos
   const pubData = await (
     await handleFetch(new Request(`http://localhost:8787/api/boards/${slug}`), env, null, beforeUnlock)
   ).json();
   assert.equal(pubData.messageCount, 0);
+  assert.deepEqual(pubData.sobres, []);
   assert.equal(pubData.isFull, false);
 });
