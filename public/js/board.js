@@ -301,37 +301,47 @@ function startCountdown(targetIso, initialServerIso) {
   state.countdownTimer = setInterval(update, 1000);
 }
 
-function renderLockedPile(sobres, total) {
+function buildFocuzCard(board) {
+  return {
+    id: 'focuz-2027',
+    isFocuz: true,
+    autor: 'Focuz ✨',
+    texto: `Este 2027 te deseamos de corazón mucho éxito en tu emprendimiento, porque ${board.nombre_negocio} va a ser parte de un gran año lleno de clientes felices y muchas ventas.`,
+  };
+}
+
+function renderMailboxPile(sobres, clientTotal, unlocked) {
+  const interior = document.getElementById('mailbox-interior');
   const pile = document.getElementById('envelope-pile');
   const badge = document.getElementById('pile-total-badge');
+  const hint = document.getElementById('open-mailbox-hint');
   clearNode(pile);
 
-  if (!total || sobres.length === 0) {
-    pile.appendChild(
-      el('div', {
-        className: 'mailbox-interior-empty',
-        text: 'Tu buzón aún está esperando la primera carta. Comparte tu link público en Instagram o WhatsApp.',
-      })
-    );
-    badge.classList.add('hidden');
-    return;
-  }
-
+  const totalWithFocuz = clientTotal + 1;
   const seenKey = `mibuzon_seen_${state.slug}`;
   const prevSeen = Number.parseInt(storageGet(seenKey, '0'), 10) || 0;
-  const newCount = Math.max(0, total - prevSeen);
+  const newCount = Math.max(0, clientTotal - prevSeen);
 
-  const visible = sobres.slice(-MAX_VISIBLE_ENVELOPES);
-  const hiddenCount = Math.max(0, total - visible.length);
+  // Siempre mostrar primero el sobre especial de Focuz (turquesa #14B8A6 + dorado)
+  const focuzEnv = el('div', {
+    className: 'pile-envelope env-focuz',
+    'aria-label': 'Carta especial de Focuz',
+  });
+  focuzEnv.style.setProperty('--rot', `${deterministicRotation(0, totalWithFocuz)}deg`);
+  pile.appendChild(focuzEnv);
+
+  const maxClientVisible = Math.max(0, MAX_VISIBLE_ENVELOPES - 1);
+  const visible = sobres.slice(-maxClientVisible);
+  const hiddenCount = Math.max(0, clientTotal - visible.length);
 
   visible.forEach((cartaId, idx) => {
     const safeId = Math.min(MAX_CARTA_ID, Math.max(1, Number(cartaId) || 1));
     const isNew = newCount > 0 && idx >= visible.length - newCount;
     const env = el('div', {
       className: `pile-envelope env-carta-${safeId}${isNew ? ' is-new' : ''}`,
-      'aria-label': `Sobre recibido`,
+      'aria-label': 'Sobre recibido',
     });
-    env.style.setProperty('--rot', `${deterministicRotation(idx, total)}deg`);
+    env.style.setProperty('--rot', `${deterministicRotation(idx + 1, totalWithFocuz)}deg`);
     if (isNew) {
       env.style.animationDelay = `${Math.min(idx * 55, 600)}ms`;
     }
@@ -339,22 +349,39 @@ function renderLockedPile(sobres, total) {
   });
 
   if (hiddenCount > 0) {
-    badge.textContent = `+${hiddenCount} cartas más al fondo · Total: ${total}`;
-    badge.classList.remove('hidden');
+    badge.textContent = `+${hiddenCount} cartas más al fondo · Total: ${totalWithFocuz}`;
   } else {
-    badge.textContent = `Total: ${total} ${total === 1 ? 'carta' : 'cartas'}`;
-    badge.classList.remove('hidden');
+    badge.textContent = `Total: ${totalWithFocuz} ${totalWithFocuz === 1 ? 'carta' : 'cartas'}`;
+  }
+  badge.classList.remove('hidden');
+
+  if (unlocked) {
+    interior.classList.add('is-unlocked');
+    interior.setAttribute('role', 'button');
+    interior.setAttribute('tabindex', '0');
+    interior.setAttribute('aria-label', 'Abrir tus cartas');
+    hint.classList.remove('hidden');
+  } else {
+    interior.classList.remove('is-unlocked');
+    interior.removeAttribute('role');
+    interior.removeAttribute('tabindex');
+    interior.removeAttribute('aria-label');
+    hint.classList.add('hidden');
   }
 
-  storageSet(seenKey, String(total));
+  storageSet(seenKey, String(clientTotal));
 }
 
 function updateStoryNavButtons() {
   const prevBtn = document.getElementById('story-prev-btn');
   const nextBtn = document.getElementById('story-next-btn');
+  const counter = document.getElementById('story-counter');
   const total = state.messages.length;
   prevBtn.disabled = total <= 1 || state.activeIndex <= 0;
   nextBtn.disabled = total <= 1 || state.activeIndex >= total - 1;
+  if (counter) {
+    counter.textContent = `${state.activeIndex + 1} / ${total}`;
+  }
 }
 
 function openStoryModal(index) {
@@ -380,19 +407,30 @@ function openStoryModal(index) {
   }
   setText('story-biz-name', state.board.nombre_negocio);
 
-  const style = getLetterStyle(msg.carta_id);
   const frame = document.getElementById('story-frame');
+  const card = document.getElementById('story-letter-card');
   frame.className = 'story-frame';
-  if (style.isImage) {
-    frame.classList.add(`story-full-carta-${style.id}`);
-    if (style.isDark) frame.classList.add('story-dark-card');
+
+  if (msg.isFocuz) {
+    card.className = 'letter-card carta-focuz';
+    setText('story-letter-tag', 'Mensaje especial · 2027');
+    setText('story-letter-body', msg.texto);
+    setText('story-letter-author', '— Con cariño, Focuz ✨');
+  } else {
+    const style = getLetterStyle(msg.carta_id);
+    if (style.isImage) {
+      frame.classList.add(`story-full-carta-${style.id}`);
+      if (style.isDark) frame.classList.add('story-dark-card');
+    }
+    card.className = `letter-card carta-${style.id}${style.isImage ? ' carta-img' : ''}`;
+    setText('story-letter-tag', style.tag);
+    setText('story-letter-body', msg.texto);
+    setText('story-letter-author', `— ${msg.autor}`);
   }
 
-  const card = document.getElementById('story-letter-card');
-  card.className = `letter-card carta-${style.id}${style.isImage ? ' carta-img' : ''}`;
-  setText('story-letter-tag', style.tag);
-  setText('story-letter-body', msg.texto);
-  setText('story-letter-author', `— ${msg.autor}`);
+  // Reiniciar animación suave al cambiar de carta
+  void card.offsetWidth;
+  card.classList.add('story-card-animate');
 
   updateStoryNavButtons();
 }
@@ -403,58 +441,39 @@ function closeStoryModal() {
   state.activeIndex = -1;
 }
 
-function renderUnlockedList() {
-  const list = document.getElementById('unlocked-list');
-  clearNode(list);
-  const count = state.messages.length;
-  setText(
-    'unlocked-count-title',
-    count === 0
-      ? 'No hay cartas visibles en este momento'
-      : `Tienes ${count} ${count === 1 ? 'carta desbloqueada' : 'cartas desbloqueadas'}`
-  );
-
-  state.messages.forEach((msg, index) => {
-    const style = getLetterStyle(msg.carta_id);
-    const btn = el(
-      'button',
-      {
-        type: 'button',
-        className: 'unlocked-item',
-        onClick: () => openStoryModal(index),
-      },
-      [
-        el(
-          'article',
-          { className: `letter-card carta-${style.id}${style.isImage ? ' carta-img' : ''}` },
-          [
-            el('div', { className: 'letter-tag', text: style.tag }),
-            el('p', { className: 'letter-body', text: msg.texto }),
-            el('div', { className: 'letter-footer' }, [
-              el('span', { className: 'letter-author', text: `— ${msg.autor}` }),
-              el('span', { className: 'small', text: 'Abrir 9:16 →' }),
-            ]),
-          ]
-        ),
-      ]
-    );
-    list.appendChild(btn);
-  });
-}
-
-function bindPrivateControls() {
-  document.getElementById('owner-copy-public-btn').addEventListener('click', async () => {
-    const ok = await copyToClipboard(state.publicUrl);
-    showToast(ok ? '¡Link público copiado!' : 'Copia el enlace manualmente');
-  });
-
-  document.getElementById('owner-share-public-btn').addEventListener('click', async () => {
-    await shareWhatsAppOrNative({
-      title: `Buzón de ${state.board.nombre_negocio}`,
-      text: SHARE_CAPTION,
-      url: state.publicUrl,
+function bindPrivateControls(unlocked) {
+  const copyBtn = document.getElementById('owner-copy-public-btn');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      const ok = await copyToClipboard(state.publicUrl);
+      showToast(ok ? '¡Link público copiado!' : 'Copia el enlace manualmente');
     });
-  });
+  }
+
+  const shareBtn = document.getElementById('owner-share-public-btn');
+  if (shareBtn) {
+    shareBtn.addEventListener('click', async () => {
+      await shareWhatsAppOrNative({
+        title: `Buzón de ${state.board.nombre_negocio}`,
+        text: SHARE_CAPTION,
+        url: state.publicUrl,
+      });
+    });
+  }
+
+  if (unlocked) {
+    const interior = document.getElementById('mailbox-interior');
+    const openFirst = () => {
+      if (state.messages.length > 0) openStoryModal(0);
+    };
+    interior.addEventListener('click', openFirst);
+    interior.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        openFirst();
+      }
+    });
+  }
 
   document.getElementById('story-prev-btn').addEventListener('click', () => {
     if (state.activeIndex > 0) {
@@ -472,43 +491,14 @@ function bindPrivateControls() {
     closeStoryModal();
   });
 
-  document.getElementById('story-hide-msg-btn').addEventListener('click', async (ev) => {
-    const idx = state.activeIndex;
-    const target = state.messages[idx];
-    if (!target) return;
-    const hideBtn = ev.currentTarget;
-    hideBtn.disabled = true;
-    hideBtn.textContent = 'Ocultando...';
-
-    try {
-      const res = await fetch(
-        `/api/boards/${encodeURIComponent(state.slug)}/messages/${encodeURIComponent(target.id)}`,
-        {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Board-Key': state.privateKey,
-          },
-          body: JSON.stringify({ estado: 'oculto' }),
-        }
-      );
-      if (!res.ok) {
-        showToast('No pudimos ocultar la carta.');
-        return;
-      }
-      state.messages = state.messages.filter((m) => m.id !== target.id);
-      renderUnlockedList();
-      showToast('Carta ocultada');
-      if (state.messages.length === 0) {
-        closeStoryModal();
-      } else {
-        openStoryModal(Math.min(idx, state.messages.length - 1));
-      }
-    } catch {
-      showToast('Error de conexión al ocultar la carta.');
-    } finally {
-      hideBtn.disabled = false;
-      hideBtn.textContent = 'Ocultar carta';
+  document.addEventListener('keydown', (ev) => {
+    const modal = document.getElementById('story-modal');
+    if (!modal || modal.classList.contains('hidden')) return;
+    if (ev.key === 'Escape') closeStoryModal();
+    else if (ev.key === 'ArrowLeft' && state.activeIndex > 0) {
+      openStoryModal(state.activeIndex - 1);
+    } else if (ev.key === 'ArrowRight' && state.activeIndex < state.messages.length - 1) {
+      openStoryModal(state.activeIndex + 1);
     }
   });
 }
@@ -541,36 +531,38 @@ async function initPrivateView() {
       'private-greeting',
       `Hola ${data.board.dueno_nombre}, así va el buzón de ${data.board.nombre_negocio}`
     );
-    bindPrivateControls();
+
+    const countdownEl = document.getElementById('countdown-grid');
+    const shareCardEl = document.getElementById('owner-share-card');
 
     if (!data.unlocked) {
-      const total = Number(data.total || 0);
+      const clientTotal = Number(data.total || 0);
+      const totalWithFocuz = clientTotal + 1;
       setText(
         'private-subtitle',
-        `Llevas ${total} ${total === 1 ? 'carta recibida' : 'cartas recibidas'}. Las letras se desbloquean el 31 de diciembre.`
+        `Llevas ${totalWithFocuz} ${totalWithFocuz === 1 ? 'carta recibida' : 'cartas recibidas'}. Las cartas se desbloquean el 31 de diciembre.`
       );
-      document.getElementById('locked-panel').classList.remove('hidden');
-      renderLockedPile(Array.isArray(data.sobres) ? data.sobres : [], total);
+      countdownEl.classList.remove('hidden');
+      shareCardEl.classList.remove('hidden');
+      renderMailboxPile(Array.isArray(data.sobres) ? data.sobres : [], clientTotal, false);
       startCountdown(data.unlockAt, data.serverNow);
+      bindPrivateControls(false);
     } else {
-      state.messages = Array.isArray(data.messages) ? data.messages : [];
+      const clientMsgs = Array.isArray(data.messages) ? data.messages : [];
+      // Siempre #1 la carta de Focuz, luego las de clientes de la última recibida a la primera (API ya viene DESC)
+      state.messages = [buildFocuzCard(data.board), ...clientMsgs];
       setText(
         'private-subtitle',
-        'Tus cartas de fin de año ya están abiertas y listas para compartir en Historias o Estados.'
+        '¡Ya puedes abrir tus cartas de fin de año! Toca el buzón para empezar.'
       );
-      const wishEl = document.getElementById('focuz-wish-text');
-      if (wishEl) {
-        clearNode(wishEl);
-        wishEl.appendChild(
-          document.createTextNode('Este 2027 te deseamos de corazón mucho éxito en tu emprendimiento, porque ')
-        );
-        wishEl.appendChild(el('strong', { text: data.board.nombre_negocio }));
-        wishEl.appendChild(
-          document.createTextNode(' va a ser parte de un gran año lleno de clientes felices y muchas ventas.')
-        );
-      }
-      document.getElementById('unlocked-panel').classList.remove('hidden');
-      renderUnlockedList();
+      countdownEl.classList.add('hidden');
+      shareCardEl.classList.add('hidden');
+      renderMailboxPile(
+        clientMsgs.map((m) => m.carta_id),
+        clientMsgs.length,
+        true
+      );
+      bindPrivateControls(true);
     }
 
     showView('private-view');

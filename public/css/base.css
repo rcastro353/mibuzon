@@ -672,27 +672,3 @@ textarea {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
-
-/* Nota especial de Focuz al desbloquear el buzón */
-.focuz-note {
-  background: rgba(255, 255, 255, 0.88);
-  border: 1.5px dashed var(--brand-accent);
-  border-radius: var(--radius-lg);
-  padding: 18px 18px 16px;
-  text-align: center;
-  box-shadow: var(--shadow-sm);
-}
-
-.focuz-note-body {
-  font-size: 14.5px;
-  line-height: 1.55;
-  color: var(--text-main);
-  margin: 0 0 8px;
-}
-
-.focuz-note-sign {
-  font-size: 13px;
-  color: var(--brand-accent);
-  margin: 0;
-  font-weight: 600;
-}

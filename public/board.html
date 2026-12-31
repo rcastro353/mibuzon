@@ -130,47 +130,38 @@
         <p id="private-subtitle" class="muted"></p>
       </div>
 
-      <!-- ANTES DEL DESBLOQUEO -->
-      <div id="locked-panel" class="stack-md hidden">
-        <div class="countdown-grid" aria-label="Tiempo restante para abrir las cartas">
-          <div class="countdown-cell"><span id="cd-days" class="countdown-num">00</span><span class="countdown-label">Días</span></div>
-          <div class="countdown-cell"><span id="cd-hours" class="countdown-num">00</span><span class="countdown-label">Horas</span></div>
-          <div class="countdown-cell"><span id="cd-mins" class="countdown-num">00</span><span class="countdown-label">Min</span></div>
-          <div class="countdown-cell"><span id="cd-secs" class="countdown-num">00</span><span class="countdown-label">Seg</span></div>
-        </div>
+      <!-- Contador regresivo (solo antes del 31 dic) -->
+      <div id="countdown-grid" class="countdown-grid hidden" aria-label="Tiempo restante para abrir las cartas">
+        <div class="countdown-cell"><span id="cd-days" class="countdown-num">00</span><span class="countdown-label">Días</span></div>
+        <div class="countdown-cell"><span id="cd-hours" class="countdown-num">00</span><span class="countdown-label">Horas</span></div>
+        <div class="countdown-cell"><span id="cd-mins" class="countdown-num">00</span><span class="countdown-label">Min</span></div>
+        <div class="countdown-cell"><span id="cd-secs" class="countdown-num">00</span><span class="countdown-label">Seg</span></div>
+      </div>
 
-        <div class="mailbox-interior">
-          <div id="envelope-pile" class="envelope-pile"></div>
-          <div style="text-align:center;">
-            <span id="pile-total-badge" class="pile-badge hidden"></span>
-          </div>
+      <!-- Interior del buzón (misma vista antes y después del 31 dic) -->
+      <div id="mailbox-interior" class="mailbox-interior">
+        <div id="envelope-pile" class="envelope-pile"></div>
+        <div style="text-align:center;">
+          <span id="pile-total-badge" class="pile-badge hidden"></span>
         </div>
-
-        <div class="card-surface stack-sm">
-          <p class="small muted" style="text-align:center;">Sigue compartiendo tu link público para recibir más cartas antes del cierre.</p>
-          <button id="owner-copy-public-btn" type="button" class="btn btn-primary btn-sm">Copiar link público</button>
-          <button id="owner-share-public-btn" type="button" class="btn btn-secondary btn-sm">Compartir en WhatsApp</button>
+        <div style="text-align:center;">
+          <span id="open-mailbox-hint" class="open-mailbox-hint hidden">Toca tu buzón para abrir tus cartas ✨</span>
         </div>
       </div>
 
-      <!-- DESDE EL DESBLOQUEO -->
-      <div id="unlocked-panel" class="stack-md hidden">
-        <div class="card-surface stack-sm" style="text-align:center;">
-          <p class="eyebrow">¡Feliz cierre de año!</p>
-          <h2 id="unlocked-count-title" class="title-md"></h2>
-          <p class="muted">Toca cualquier carta para abrirla en formato vertical 9:16 lista para captura de pantalla.</p>
-        </div>
-        <aside id="focuz-wish" class="focuz-note" aria-label="Mensaje de Focuz">
-          <p id="focuz-wish-text" class="focuz-note-body"></p>
-          <p class="focuz-note-sign">— Con cariño, <strong>Focuz</strong> ✨</p>
-        </aside>
-        <div id="unlocked-list" class="unlocked-grid"></div>
+      <!-- Compartir link público (solo antes del 31 dic) -->
+      <div id="owner-share-card" class="card-surface stack-sm hidden">
+        <p class="small muted" style="text-align:center;">Sigue compartiendo tu link público para recibir más cartas antes del cierre.</p>
+        <button id="owner-copy-public-btn" type="button" class="btn btn-primary btn-sm">Copiar link público</button>
+        <button id="owner-share-public-btn" type="button" class="btn btn-secondary btn-sm">Compartir en WhatsApp</button>
       </div>
     </section>
   </main>
 
   <!-- MODAL HISTORIA / CAPTURA 9:16 -->
   <div id="story-modal" class="story-modal hidden" role="dialog" aria-modal="true" aria-label="Carta en formato historia 9:16">
+    <button id="story-close-btn" type="button" class="story-close-x" aria-label="Volver al buzón">✕</button>
+
     <div id="story-frame" class="story-frame">
       <div class="story-top">
         <div id="story-logo-chip" class="story-logo-chip">
@@ -181,7 +172,7 @@
       </div>
 
       <div class="story-card-wrap">
-        <article id="story-letter-card" class="letter-card carta-1">
+        <article id="story-letter-card" class="letter-card carta-focuz">
           <div id="story-letter-tag" class="letter-tag"></div>
           <p id="story-letter-body" class="letter-body"></p>
           <div class="letter-footer">
@@ -193,11 +184,10 @@
       <div class="story-foot">Cartas de fin de año · 2026</div>
     </div>
 
-    <div id="story-controls" class="story-controls">
-      <button id="story-prev-btn" type="button" class="btn btn-secondary btn-sm">← Anterior</button>
-      <button id="story-next-btn" type="button" class="btn btn-secondary btn-sm">Siguiente →</button>
-      <button id="story-hide-msg-btn" type="button" class="btn btn-danger-ghost btn-sm">Ocultar carta</button>
-      <button id="story-close-btn" type="button" class="btn btn-outline btn-sm">Cerrar</button>
+    <div id="story-controls" class="story-nav-bar">
+      <button id="story-prev-btn" type="button" class="story-arrow-btn" aria-label="Carta anterior">←</button>
+      <span id="story-counter" class="story-counter">1 / 1</span>
+      <button id="story-next-btn" type="button" class="story-arrow-btn" aria-label="Siguiente carta">→</button>
     </div>
   </div>
 
